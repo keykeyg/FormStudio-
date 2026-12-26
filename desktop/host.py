@@ -1,4 +1,5 @@
 """Form Studio Lite for Windows. Only two loopback listeners, no online APIs."""
+import contextlib
 import ctypes
 import hmac
 import http.client
@@ -14,12 +15,20 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FROZEN = getattr(sys, "frozen", False)
 ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent
 LOOPBACK = "127.0.0.1"
 QUIET = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+def trace(message):
+    # Only the built-in smoke test writes diagnostics. No logs in a user's session.
+    if "--self-test" in sys.argv:
+        with (ROOT / "smoke-test.log").open("a", encoding="utf-8") as out:
+            print(message, file=out, flush=True)
+
+
 KINDS = ["heart", "tag", "coin", "plate", "star", "box"]
 LIMITS = {"width": (32, 160), "height": (18, 120), "depth": (6, 65),
           "thickness": (1.6, 6), "hole": (0, 8)}
@@ -34,6 +43,8 @@ Label is the lettering, use 0 to 14 uppercase letters A-Z, numbers, space or ! +
 All dimensions are in millimeters, including keyring hole diameter. Multiply inches by 25.4, cm by 10.
 Height is front-to-back size of a box, tag or plate. Depth is the vertical wall height of a box.
 Only set color when asked, as a #RRGGBB string. Do not repeat values from the current design.
+Example input: {"current":{"width":64},"prompt":"Change the width to 85 mm."}
+Example output: {"width":85}
 Example input: A heart keychain that says Mia, 3 inches wide
 Example output: {"kind":"heart","label":"MIA","width":76.2}
 Example input: Make the hole 5 mm
@@ -89,6 +100,8 @@ class Engine:
             conn.request("POST" if body else "GET", route, body, headers)
             response = conn.getresponse()
             if response.status != 200:
+                if route != "/health":
+                    trace("HTTP %d: %s" % (response.status, response.read(1024)))
                 raise OSError("Engine unavailable")
             return json.loads(response.read(65536))
         finally:
@@ -109,20 +122,22 @@ class Engine:
                     "--offline", "--no-ui", "--no-warmup"]
             env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("LLAMA_", "GGML_"))}
             env["LLAMA_API_KEY"] = self.key
-            self.proc = subprocess.Popen(args, cwd=self.home, env=env, stdin=subprocess.DEVNULL,
-                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=QUIET)
+            with contextlib.nullcontext() if "--self-test" not in sys.argv else (ROOT / "smoke-engine.log").open("wb") as err_file:
+                self.proc = subprocess.Popen(args, cwd=self.home, env=env, stdin=subprocess.DEVNULL,
+                                             stdout=subprocess.DEVNULL, stderr=err_file if "--self-test" in sys.argv else subprocess.DEVNULL, creationflags=QUIET)
             deadline = time.monotonic() + 150
             while not self.quit.is_set() and self.proc.poll() is None and time.monotonic() < deadline:
                 try:
                     if self.request("/health").get("status") == "ok":
                         self.message = self.model + " is ready on this computer."
+                        trace(self.message)
                         self.ready = True
                         return
                 except (OSError, http.client.HTTPException, ValueError):
                     pass
                 self.quit.wait(0.4)
         except OSError:
-            pass
+            trace(traceback.format_exc())
         self.message = "Local AI could not start. The built-in assistant and manual tools still work."
 
     def status(self):
@@ -146,12 +161,15 @@ class Engine:
             current = validate({k: v for k, v in data["current"].items()
                                 if k in SCHEMA["properties"] and v is not None})
             user = json.dumps({"current": current, "prompt": prompt.strip()})
-            payload = {"model": "lite", "temperature": 0, "stream": False, "max_tokens": 160,
+            payload = {"model": "lite", "temperature": 0, "stream": False, "max_tokens": 256,
+                       "chat_template_kwargs": {"enable_thinking": False},
                        "messages": [{"role": "system", "content": INSTRUCTIONS},
                                     {"role": "user", "content": user}],
                        "response_format": {"type": "json_object", "schema": SCHEMA}}
             result = self.request("/v1/chat/completions", payload, 120)
-            original = json.loads(result["choices"][0]["message"]["content"])
+            content = result["choices"][0]["message"]["content"]
+            trace("Completion: " + str(content)[:1000])
+            original = json.loads(content)
             patch = validate(original)
             if not patch:
                 return failure("Try a heart, tag, coin, nameplate, star or tray and a size.")
@@ -166,6 +184,7 @@ class Engine:
                 message = "Size adjusted to fit this shape. Check the preview."
             return {"ok": True, "message": message, "patch": patch}
         except (OSError, http.client.HTTPException, ValueError, IndexError, KeyError, TypeError, OverflowError):
+            trace(traceback.format_exc())
             return failure("I could not apply that edit. Try one change at a time.")
         finally:
             self.busy.release()
@@ -264,6 +283,7 @@ def open_app(server, smoke):
         if smoke:
             result = subprocess.run(args + ["--headless=new", "--dump-dom", server.origin + "/"],
                                     capture_output=True, timeout=90, creationflags=QUIET)
+            trace("Browser status %d, DOM bytes %d" % (result.returncode, len(result.stdout)))
             if result.returncode or b"form studio" not in result.stdout.lower() or b'data-ready="true"' not in result.stdout or len(result.stdout) < 4096:
                 raise RuntimeError("Browser smoke test failed")
         else:
@@ -285,6 +305,7 @@ def main():
         if testing:
             engine.thread.join(155)
             response = engine.design({"current": {"kind": "tag", "width": 57}, "prompt": "Set width to 72 mm."})
+            trace(response)
             if response["patch"].get("width") != 72:
                 raise RuntimeError("AI smoke test failed: " + response["message"])
         if browser_test or not testing:
@@ -299,6 +320,7 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
+        trace(traceback.format_exc())
         if "--self-test" in sys.argv or "--browser-test" in sys.argv:
             if sys.stderr is not None:
                 print(error, file=sys.stderr)

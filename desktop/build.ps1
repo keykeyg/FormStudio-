@@ -80,5 +80,12 @@ See the accompanying license files. These components operate locally.
 
 Write-Host "Running packaged model smoke test."
 $run = Start-Process -FilePath "$app/FormStudio-Lite.exe" -ArgumentList '--self-test' -PassThru -Wait
-if ($run.ExitCode -ne 0) { throw "The bundled model did not return a valid design edit. Build stopped." }
+if (Test-Path "$app/smoke-test.log") { Get-Content "$app/smoke-test.log" }
+if ($run.ExitCode -ne 0) {
+    if (Test-Path "$app/smoke-engine.log") {
+        Get-Content "$app/smoke-engine.log" -Tail 45 | Where-Object { $_ -notmatch '(?i)api[ _-]?key|bearer|authorization|token' }
+    }
+    throw "Local model failed its design test (exit $($run.ExitCode))."
+}
+Remove-Item -LiteralPath "$app/smoke-test.log", "$app/smoke-engine.log" -ErrorAction SilentlyContinue
 Write-Host "Verified offline inference in $app. Add browser/chrome.exe and the browser distribution before packaging."

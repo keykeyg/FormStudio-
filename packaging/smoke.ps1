@@ -62,7 +62,8 @@ try {
             throw "Installation mismatch for $relative"
         }
     }
-    Invoke-TestProgram $exe '--self-test --browser-test'
+    try { Invoke-TestProgram $exe '--self-test --browser-test' }
+    finally { if (Test-Path "$install/smoke-test.log") { Get-Content "$install/smoke-test.log" } }
     Write-Host 'Installed app passed local inference and bundled headless browser checks.'
 } finally {
     $env:PATH = $oldPath
