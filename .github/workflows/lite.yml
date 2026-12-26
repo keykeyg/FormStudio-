@@ -1,0 +1,28 @@
+name: Form Studio Lite
+on:
+  push:
+    branches: [lite]
+    paths: ['index.html', 'desktop/**', 'packaging/**', '.github/workflows/lite.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the offline desktop app
+        if: hashFiles('desktop/build.ps1') != ''
+        run: ./desktop/build.ps1 -Model 2B
+      - name: Package the Windows installer
+        if: hashFiles('packaging/pack.ps1') != ''
+        run: ./packaging/pack.ps1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/FormStudio-Lite-Setup.exe') != ''
+        with:
+          name: FormStudio-Lite-Windows
+          path: dist/FormStudio-Lite-Setup.exe
+          compression-level: 0
