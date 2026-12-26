@@ -4,7 +4,7 @@ Use the packaged **2B Windows x64 installer** for distribution. The desktop buil
 
 ## Build from the repository root
 
-Use PowerShell 7, Python 3.12 x64 and Visual Studio C++ runtime files on the Windows build machine. The normal build is:
+Use PowerShell 7, Node.js 22+, Python 3.12 x64 and Visual Studio C++ runtime files on the Windows build machine. The normal build is:
 
 ```powershell
 python -B -m unittest discover -s desktop

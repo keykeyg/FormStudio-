@@ -41,7 +41,9 @@ Get-VerifiedAsset $llamaUrl "$cache/$llamaZip" $llamaDigest
 Get-VerifiedAsset $modelUrl "$cache/$modelFile" $modelDigests[$Model]
 & python -m pip install --disable-pip-version-check --only-binary=:all: 'pyinstaller==6.16.0'
 if ($LASTEXITCODE -ne 0) { throw "Unable to install PyInstaller." }
-& python -m PyInstaller --clean --noconfirm --noupx --onedir --windowed --name FormStudio-Lite --distpath $dist --workpath "$cache/work" --specpath $cache "$PSScriptRoot/host.py"
+& node "$PSScriptRoot/icon.cjs" "$cache/FormStudio.ico"
+if ($LASTEXITCODE -ne 0) { throw "Could not build the application icon." }
+& python -m PyInstaller --icon "$cache/FormStudio.ico" --clean --noconfirm --noupx --onedir --windowed --name FormStudio-Lite --distpath $dist --workpath "$cache/work" --specpath $cache "$PSScriptRoot/host.py"
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
 
 # Only copy the server, its CPU backends, and runtime libraries. No CLI or developer files.

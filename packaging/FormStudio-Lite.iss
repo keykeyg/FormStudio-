@@ -12,6 +12,7 @@ MinVersion=10.0
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
 WizardStyle=modern
+SetupIconFile=..\build\desktop\FormStudio.ico
 UninstallDisplayIcon={app}\FormStudio-Lite.exe
 OutputDir=..\dist
 OutputBaseFilename=FormStudio-Lite-Setup

@@ -31,6 +31,8 @@ jobs:
         run: ./packaging/pack.ps1
       - name: Install offline, check the model and window and uninstall
         run: ./packaging/smoke.ps1
+      - name: Include the small offline browser edition
+        run: Copy-Item index.html dist/FormStudio-Lite.html
       - name: Keep the validated installer
         uses: actions/upload-artifact@v4
         with:
@@ -38,6 +40,7 @@ jobs:
           path: |
             dist/FormStudio-Lite-Setup.exe
             dist/FormStudio-Lite-Setup.exe.sha256
+            dist/FormStudio-Lite.html
           compression-level: 0
           if-no-files-found: error
           retention-days: 5
@@ -55,5 +58,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum --check FormStudio-Lite-Setup.exe.sha256
-          gh release create lite-v1.0.0 --prerelease --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Form Studio Lite 1.0.0 · Windows x64" --notes "Download FormStudio-Lite-Setup.exe. Includes the local 2B model and all runtime files. The app runs offline. This unsigned Windows preview makes six customizable objects and exports STL files for your printer’s slicer." FormStudio-Lite-Setup.exe FormStudio-Lite-Setup.exe.sha256
+          tr -d '\r' < FormStudio-Lite-Setup.exe.sha256 | sha256sum --check -
+          gh release create lite-v1.0.0 --prerelease --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Form Studio Lite 1.0.0 · Windows x64" --notes "Download FormStudio-Lite-Setup.exe. Includes the local 2B model and all runtime files. The app runs offline. This unsigned Windows preview makes six customizable objects and exports STL files for your printer’s slicer. For other platforms, the optional FormStudio-Lite.html file runs in a desktop browser with a basic command parser in place of Qwen." FormStudio-Lite-Setup.exe FormStudio-Lite-Setup.exe.sha256 FormStudio-Lite.html

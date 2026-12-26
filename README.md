@@ -4,9 +4,11 @@ Design a personalized keychain, nameplate or tray and save an STL for your print
 
 ## Get started
 
-The [Lite builds](https://github.com/keykeyg/FormStudio-/actions/workflows/lite.yml?query=branch%3Alite) check a Windows x64 installer with a local text assistant. Use the installer from a successful build. All its runtime files ship together, including Qwen3.5-2B Q4_K_M, llama.cpp and the application window. No runtime package manager, account or hosted AI service is used. The Windows installer is unsigned.
+**[Download Form Studio Lite for Windows 10/11 x64](https://github.com/keykeyg/FormStudio-/releases/download/lite-v1.0.0/FormStudio-Lite-Setup.exe)** · [Release notes and checksum](https://github.com/keykeyg/FormStudio-/releases/tag/lite-v1.0.0)
 
-For a compact alternative, [save the single HTML file](https://github.com/keykeyg/FormStudio-/raw/refs/heads/lite/index.html) and open it in a current desktop browser. It works offline with a smaller command parser and the same modeling and export tools. The full local language model is exclusive to the Windows bundle.
+Run the setup file, then open **Form Studio Lite** from the Start menu. All its runtime files ship together, including Qwen3.5-2B Q4_K_M, llama.cpp and the application window. No runtime package manager, account or hosted AI service is used. The Windows installer is unsigned.
+
+For a compact alternative, [save the single HTML file](https://github.com/keykeyg/FormStudio-/releases/download/lite-v1.0.0/FormStudio-Lite.html) and open it in a current desktop browser. It works offline with a smaller command parser and the same modeling and export tools. The full local language model is exclusive to the Windows bundle.
 
 1. Start with a heart, key tag, coin, star, nameplate or open tray.
 2. Try “A heart keychain with Emma written on it, 3 inches wide.” Change the size, raised letters or hole diameter. Zero removes the hole.
