@@ -1,0 +1,1660 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form Studio Lite</title>
+<link rel="icon" href="data:,"><style>*{box-sizing:border-box} :root{--ink:#202634;--sub:#677080;--line:#dfe3e9;--blue:#394eea;--bg:#f5f6fa;--pd:25px}
+body{margin:0;font:14px/1.4 "Segoe UI",Inter,system-ui,sans-serif;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:550;border-radius:9px;background:none;border:1px solid transparent;padding:8px 10px;white-space:nowrap;transition:background .14s}button:disabled{opacity:.35;cursor:default}button:enabled:hover{background:#edf0f7}button:enabled:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #8199fc;outline-offset:2px}
+svg{height:19px;width:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.8;flex:none}.defs{position:absolute;width:0;height:0}.row,header,.group,.logo,h2,#badge,.hint,#tone{display:flex;align-items:center}.row{justify-content:space-between;gap:8px}
+header{height:72px;border-bottom:1px solid var(--line);padding:0 26px;gap:28px}.logo{font-weight:740;letter-spacing:-.9px;font-size:21px;gap:9px;white-space:nowrap}.mark{width:32px;height:32px;color:var(--blue);stroke:none;fill:currentColor}.logo span{font-size:11px;font-weight:720;letter-spacing:.8px;text-transform:uppercase;padding:3px 7px;border-radius:6px;color:var(--blue);background:#eef0ff}
+.history{padding-left:20px;border-left:1px solid var(--line)}.tools{margin-left:auto;gap:5px}.primary{color:white;background:var(--blue);padding:11px 18px}.primary:enabled:hover{background:#293bcc}#export{margin-left:10px}#help{margin-right:6px;color:var(--sub)}
+main{height:calc(100dvh - 72px);display:grid;grid-template-columns:minmax(0,1fr) clamp(372px,31vw,438px)}
+#stage{position:relative;isolation:isolate;overflow:hidden;min-height:280px;background:radial-gradient(ellipse at 46% 34%,#fafbff 0,#f1f3f8 76%,#eaedf4)}
+.grid{position:absolute;inset:0;background:radial-gradient(circle at center,#c7cedc 1px,transparent 1.3px) center/23px 23px;opacity:.72;mask-image:linear-gradient(transparent,#000 25%,#000 78%,transparent)}
+#viewer{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}#viewer:active{cursor:grabbing}
+.modelname,#badge,.hint{position:absolute;pointer-events:none}.modelname{top:28px;left:32px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.85px;font-weight:660}#size{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px;margin-top:5px}
+#badge{top:32px;right:30px;border:1px solid #dce7e7;background:#ffffffdd;border-radius:30px;font-size:12px;font-weight:550;gap:7px;padding:7px 12px;color:#445461}i{height:7px;width:7px;border-radius:50%;background:#19ad84}
+.controls,#toast{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);padding:5px;background:white;gap:2px;border:1px solid #dfe3eb;border-radius:13px;box-shadow:0 4px 16px #37446310,0 1px 2px #3744630b}.controls button{min-height:38px;font-size:13px}.controls em{height:20px;width:1px;background:var(--line);margin:0 5px}
+#toast{padding:9px 15px;font-size:13px;bottom:95px;width:max-content;max-width:85%;text-align:center;pointer-events:none}
+.hint{bottom:46px;left:30px;gap:7px;font-size:12px;color:var(--sub)}
+aside{min-height:0;overflow:auto;border-left:1px solid var(--line);padding:0 var(--pd);scrollbar-width:thin}
+aside>section{padding:20px 0;border-bottom:1px solid #e7e9ef}aside>section:last-child{border-bottom:0}
+h2{font-size:15px;letter-spacing:-.32px;font-weight:660;gap:7px}h2 svg{color:var(--blue)}
+#engine,#count,#tone,.fine{font-size:12px;color:var(--sub)}#engine{font-weight:550}form{position:relative;margin-top:12px}
+textarea,#label,.dim{border:1px solid #d8dde7;border-radius:10px;background:white;width:100%}textarea{resize:none;display:block;line-height:1.5;padding:12px 52px 11px 13px;min-height:77px;background:#f8f9fd;font-size:14px}
+textarea::placeholder,input::placeholder{color:#757f91;opacity:1}#make{position:absolute;right:10px;bottom:10px;width:34px;height:34px;padding:0;border-radius:10px}
+#reply,#warning{color:#48567b;font-size:12px;margin-top:9px;overflow-wrap:anywhere}#warning{color:#a95024}
+#shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.tile{flex-direction:column;gap:1px;font-size:12px;letter-spacing:-.15px;background:#f6f7fa;padding:6px 0 7px;border-radius:11px}
+.tile canvas{height:46px;width:74px;pointer-events:none;filter:drop-shadow(0 3px 2px #242c5124)}
+.tile[aria-pressed=true]{border:1px solid var(--blue);box-shadow:inset 0 0 0 .5px var(--blue);color:var(--blue);background:#f0f2ff}
+#label{margin-top:10px;height:41px;padding:0 12px;text-transform:uppercase;font-size:15px;letter-spacing:.6px;font-weight:580}
+.paletteHeader{margin-top:18px}#tone{gap:5px;cursor:pointer}input[type=checkbox]{accent-color:var(--blue);margin:0}#swatches{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:13px 3px 1px}
+.swatch,.swatch:enabled:hover,#custom{border-radius:50%;padding:0;width:29px;height:29px;background:var(--color);border:1px solid #0001}
+.swatch[aria-pressed=true],#custom.active{outline:2px solid var(--ink);outline-offset:2px}
+#custom{display:grid;place-items:center;position:relative;overflow:hidden;background:conic-gradient(#ed5889,#886bdd,#548edf,#21b6a0,#f5bb46,#ff785c,#ed5889)}
+#custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}#custom svg{color:#23233c;background:white;border-radius:50%;width:17px;height:17px}
+.units{border-radius:8px;background:#eef0f6;padding:3px;display:flex}.units button{color:var(--sub);font-size:12px;padding:3px 10px;line-height:15px;border-radius:6px;min-width:36px}.units button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #1826551c}
+#fields{display:grid;gap:11px 13px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}#fields label{display:block;font-size:12px;font-weight:540;color:#4a5365}.dim{margin-top:6px;height:39px;display:flex;align-items:center;overflow:hidden}.dim input{font-size:14px;font-weight:550;color:var(--ink);background:none;border:none;width:100%;padding-left:11px;min-width:0;font-variant-numeric:tabular-nums}.dim:focus-within{outline:2px solid #8199fc}.dim input:focus-visible{outline:0}.dim span{padding:0 10px 0 3px;font-weight:400;color:var(--sub)}.fine{line-height:1.55;margin-top:13px}
+dialog{width:min(490px,94vw);border:0;box-shadow:0 30px 100px #12233728;border-radius:20px;color:var(--ink);padding:24px 28px}dialog::backdrop{background:#19284454;backdrop-filter:blur(3px)}#close{font-size:24px;padding:0 7px}dialog ol{padding-left:20px}dialog li{margin:13px 0;line-height:1.5}dialog p{color:var(--sub);font-size:13px;margin-bottom:20px}
+@media(min-width:801px) and (max-height:865px){aside>section{padding:14px 0}.tile canvas{height:37px}.tile{padding:4px 0}.paletteHeader{margin-top:12px}textarea{min-height:64px;padding-top:9px}#fields{gap:8px 12px}.dim{height:36px}#shapes{margin-top:9px}.fine{margin-top:9px}}
+@media(max-width:1000px){.hint{display:none}header{gap:14px;padding:0 15px}.history{padding-left:8px}.tools button span{display:none}.modelname{left:19px}#badge{right:18px}}
+@media(max-width:800px){:root{--pd:20px}main{display:block;height:auto}header{height:60px;gap:5px;padding:0 14px;position:sticky;top:0;z-index:4;background:white}.logo{font-size:18px;gap:6px}.mark{width:26px;height:26px}.tools{gap:0}header button{padding:7px}#export{margin-left:4px;padding:8px 11px;font-size:13px}#stage{height:44dvh;max-height:460px}#viewer{height:90%;top:6%}.controls{bottom:12px;padding:2px}.controls button{padding:6px 9px;min-height:31px}.modelname{top:12px;left:15px}h1{font-size:18px}#size{margin-top:1px;font-size:11px}#badge{top:14px;right:14px;font-size:11px;padding:5px 8px}aside{border:0;border-top:1px solid var(--line);max-width:620px;margin:auto;overflow:visible}aside>section{padding:15px 0}.hint{display:none}#toast{bottom:58px}input,textarea,.dim input,#label{font-size:16px}}
+@media(max-width:570px){header{flex-wrap:wrap;align-content:center;justify-content:space-between;height:57px;padding:0 10px}.history{position:absolute;top:66px;right:10px;z-index:1;border:0;padding:0}.history button{background:white;border:1px solid var(--line);padding:5px;margin-left:5px}#badge{display:none}#help{margin:0}#stage{max-height:355px}.logo span{font-size:9px}#export svg{display:none}.tools button{padding:5px}.tools button svg{width:17px}#make{bottom:12px}.ask h2{font-size:14px}.swatch,.swatch:enabled:hover,#custom{width:25px;height:25px}}
+@media(max-width:375px){.logo span{display:none}#help{display:none}}
+</style></head>
+<body>
+<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11c5 0 7 3 7 8"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19h16l3-8H6Z"/></symbol>
+<symbol id="disk" viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4ZM8 4v6h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1.3 8 8 9-6.7 1-8 9-1.3-8-8-9 6.7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.1 2.8c-.8.3-1.1.7-1.1 1.7M12 16.7h.01"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-26 12 12)"/><circle cx="12" cy="12" r="8"/></symbol>
+</defs></svg>
+<header>
+<div class="logo"><svg class="mark" viewBox="0 0 36 36" fill="currentColor"><path d="m18 1 16 8.8-16 9L2 9.8Zm-16 13 16 9 16-9v6l-16 9-16-9Zm0 10 12 6.8V36L2 29.3Z"/></svg>Form Studio <span>Lite</span></div>
+<div class="group history"><button id="undo" title="Undo (Ctrl Z)" aria-label="Undo"><svg><use href="#back"/></svg></button><button id="redo" title="Redo (Ctrl Shift Z)" aria-label="Redo"><svg style="transform:scaleX(-1)"><use href="#back"/></svg></button></div>
+<div class="group tools"><button id="help" aria-label="How to print" title="How to print"><svg><use href="#question"/></svg></button><button id="load" aria-label="Open design" title="Open a saved design"><svg><use href="#open"/></svg><span>Open</span></button><button id="save" title="Save editable design" aria-label="Save design"><svg><use href="#disk"/></svg><span>Save</span></button><button id="export" class="primary"><svg><use href="#down"/></svg>Export STL</button><input type="file" id="file" accept=".json,.form" hidden></div>
+</header>
+<main>
+<section id="stage" aria-label="3D model">
+  <div class="grid"></div><canvas tabindex="0" id="viewer" aria-label="3D preview. Drag or use the arrow keys to rotate. Scroll to zoom."></canvas>
+  <div class="modelname"><h1 id="title"></h1><p id="size"></p></div>
+  <div id="badge"><i></i>Closed mesh</div>
+  <div class="controls group">
+    <button id="home" title="Perspective view" aria-label="Perspective view"><svg><use href="#cube"/></svg>3D</button><button id="top" title="Look from above">Top</button><em></em>
+    <button id="less" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+    <button id="more" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+    <button id="reset" title="Reset view" aria-label="Reset view"><svg><use href="#fit"/></svg></button>
+  </div>
+  <div class="hint"><svg><use href="#orbit"/></svg>Drag to rotate</div>
+  <div id="toast" role="status" hidden></div>
+</section>
+<aside>
+  <section class="ask"><div class="row"><h2><svg><use href="#spark"/></svg>Describe your design</h2><span id="engine">Offline</span></div>
+    <form id="promptForm"><textarea aria-label="Describe your design" rows="2" id="prompt" placeholder="Try “A purple star keychain that says MIA, 3 inches wide”" maxlength="512"></textarea>
+    <button class="primary" id="make" aria-label="Apply description" title="Apply description"><svg><use href="#arrow"/></svg></button></form>
+    <div id="reply" role="status" hidden></div>
+  </section>
+  <section><h2>Shape</h2><div id="shapes"></div></section>
+  <section id="personal"><div class="row"><h2><label for="label">Raised lettering</label></h2><span id="count"></span></div><input id="label" aria-label="Raised lettering" autocomplete="off" maxlength="14" spellcheck="false" placeholder="No lettering">
+  <div class="row paletteHeader"><h2>Preview color</h2><label id="tone"><input type="checkbox" checked id="contrast">Contrast text</label></div>
+  <div id="swatches"></div></section>
+  <section id="dims"><div class="row"><h2>Dimensions</h2><div class="units"><button id="mm" aria-pressed="true">mm</button><button id="inch" aria-pressed="false">in</button></div></div>
+    <div id="fields"></div><p id="warning" role="status"></p>
+    <p class="fine">STL saves the shape in millimeters. Choose filament colors in your slicer.</p></section>
+</aside></main>
+<dialog id="guide"><div class="row"><h1>From design to print</h1><button id="close" aria-label="Close">×</button></div>
+<ol><li><strong>Pick a shape or describe one.</strong> Choose a heart, tag, coin, star, nameplate or open tray. Try “A heart keychain with Emma written on it, 3 inches wide.”</li>
+<li><strong>Check your design.</strong> Rotate it, check the sizes and adjust the lettering. Use a hole diameter of 0 for a solid shape. Save keeps a design editable on your computer.</li>
+<li><strong>Export STL.</strong> Open the file in your printer’s slicer. Choose your exact printer, nozzle and material. Leave the flat side down and confirm the model fits the bed.</li>
+<li><strong>Preview the layers.</strong> Check the hole and letters. For two colors on a flat piece, set a filament change where the raised lettering begins. Slice and print using your printer’s instructions.</li></ol>
+<p id="guideStatus"></p><button id="done" class="primary">Back to my design</button></dialog>
+<script>/* earcut v3.0.2, https://github.com/mapbox/earcut (module exports removed)
+ISC License
+
+Copyright (c) 2024, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+
+function earcut(data, holeIndices, dim = 2) {
+
+    const hasHoles = holeIndices && holeIndices.length;
+    const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+    let outerNode = linkedList(data, 0, outerLen, dim, true);
+    const triangles = [];
+
+    if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+
+    let minX, minY, invSize;
+
+    if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
+
+    // if the shape is not too simple, we'll use z-order curve hash later; calculate polygon bbox
+    if (data.length > 80 * dim) {
+        minX = data[0];
+        minY = data[1];
+        let maxX = minX;
+        let maxY = minY;
+
+        for (let i = dim; i < outerLen; i += dim) {
+            const x = data[i];
+            const y = data[i + 1];
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+        }
+
+        // minX, minY and invSize are later used to transform coords into integers for z-order calculation
+        invSize = Math.max(maxX - minX, maxY - minY);
+        invSize = invSize !== 0 ? 32767 / invSize : 0;
+    }
+
+    earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+
+    return triangles;
+}
+
+// create a circular doubly linked list from polygon points in the specified winding order
+function linkedList(data, start, end, dim, clockwise) {
+    let last;
+
+    if (clockwise === (signedArea(data, start, end, dim) > 0)) {
+        for (let i = start; i < end; i += dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    } else {
+        for (let i = end - dim; i >= start; i -= dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    }
+
+    if (last && equals(last, last.next)) {
+        removeNode(last);
+        last = last.next;
+    }
+
+    return last;
+}
+
+// eliminate colinear or duplicate points
+function filterPoints(start, end) {
+    if (!start) return start;
+    if (!end) end = start;
+
+    let p = start,
+        again;
+    do {
+        again = false;
+
+        if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
+            removeNode(p);
+            p = end = p.prev;
+            if (p === p.next) break;
+            again = true;
+
+        } else {
+            p = p.next;
+        }
+    } while (again || p !== end);
+
+    return end;
+}
+
+// main ear slicing loop which triangulates a polygon (given as a linked list)
+function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+    if (!ear) return;
+
+    // interlink polygon nodes in z-order
+    if (!pass && invSize) indexCurve(ear, minX, minY, invSize);
+
+    let stop = ear;
+
+    // iterate through ears, slicing them one by one
+    while (ear.prev !== ear.next) {
+        const prev = ear.prev;
+        const next = ear.next;
+
+        if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+            triangles.push(prev.i, ear.i, next.i); // cut off the triangle
+
+            removeNode(ear);
+
+            // skipping the next vertex leads to less sliver triangles
+            ear = next.next;
+            stop = next.next;
+
+            continue;
+        }
+
+        ear = next;
+
+        // if we looped through the whole remaining polygon and can't find any more ears
+        if (ear === stop) {
+            // try filtering points and slicing again
+            if (!pass) {
+                earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
+
+            // if this didn't work, try curing all small self-intersections locally
+            } else if (pass === 1) {
+                ear = cureLocalIntersections(filterPoints(ear), triangles);
+                earcutLinked(ear, triangles, dim, minX, minY, invSize, 2);
+
+            // as a last resort, try splitting the remaining polygon into two
+            } else if (pass === 2) {
+                splitEarcut(ear, triangles, dim, minX, minY, invSize);
+            }
+
+            break;
+        }
+    }
+}
+
+// check whether a polygon node forms a valid ear with adjacent nodes
+function isEar(ear) {
+    const a = ear.prev,
+        b = ear,
+        c = ear.next;
+
+    if (area(a, b, c) >= 0) return false; // reflex, can't be an ear
+
+    // now make sure we don't have other points inside the potential ear
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+
+    // triangle bbox
+    const x0 = Math.min(ax, bx, cx),
+        y0 = Math.min(ay, by, cy),
+        x1 = Math.max(ax, bx, cx),
+        y1 = Math.max(ay, by, cy);
+
+    let p = c.next;
+    while (p !== a) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 &&
+            pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) &&
+            area(p.prev, p, p.next) >= 0) return false;
+        p = p.next;
+    }
+
+    return true;
+}
+
+function isEarHashed(ear, minX, minY, invSize) {
+    const a = ear.prev,
+        b = ear,
+        c = ear.next;
+
+    if (area(a, b, c) >= 0) return false; // reflex, can't be an ear
+
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+
+    // triangle bbox
+    const x0 = Math.min(ax, bx, cx),
+        y0 = Math.min(ay, by, cy),
+        x1 = Math.max(ax, bx, cx),
+        y1 = Math.max(ay, by, cy);
+
+    // z-order range for the current triangle bbox;
+    const minZ = zOrder(x0, y0, minX, minY, invSize),
+        maxZ = zOrder(x1, y1, minX, minY, invSize);
+
+    let p = ear.prevZ,
+        n = ear.nextZ;
+
+    // look for points inside the triangle in both directions
+    while (p && p.z >= minZ && n && n.z <= maxZ) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c &&
+            pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+        p = p.prevZ;
+
+        if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c &&
+            pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+        n = n.nextZ;
+    }
+
+    // look for remaining points in decreasing z-order
+    while (p && p.z >= minZ) {
+        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c &&
+            pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+        p = p.prevZ;
+    }
+
+    // look for remaining points in increasing z-order
+    while (n && n.z <= maxZ) {
+        if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c &&
+            pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+        n = n.nextZ;
+    }
+
+    return true;
+}
+
+// go through all polygon nodes and cure small local self-intersections
+function cureLocalIntersections(start, triangles) {
+    let p = start;
+    do {
+        const a = p.prev,
+            b = p.next.next;
+
+        if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+
+            triangles.push(a.i, p.i, b.i);
+
+            // remove two nodes involved
+            removeNode(p);
+            removeNode(p.next);
+
+            p = start = b;
+        }
+        p = p.next;
+    } while (p !== start);
+
+    return filterPoints(p);
+}
+
+// try splitting polygon into two and triangulate them independently
+function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+    // look for a valid diagonal that divides the polygon into two
+    let a = start;
+    do {
+        let b = a.next.next;
+        while (b !== a.prev) {
+            if (a.i !== b.i && isValidDiagonal(a, b)) {
+                // split the polygon in two by the diagonal
+                let c = splitPolygon(a, b);
+
+                // filter colinear points around the cuts
+                a = filterPoints(a, a.next);
+                c = filterPoints(c, c.next);
+
+                // run earcut on each half
+                earcutLinked(a, triangles, dim, minX, minY, invSize, 0);
+                earcutLinked(c, triangles, dim, minX, minY, invSize, 0);
+                return;
+            }
+            b = b.next;
+        }
+        a = a.next;
+    } while (a !== start);
+}
+
+// link every hole into the outer loop, producing a single-ring polygon without holes
+function eliminateHoles(data, holeIndices, outerNode, dim) {
+    const queue = [];
+
+    for (let i = 0, len = holeIndices.length; i < len; i++) {
+        const start = holeIndices[i] * dim;
+        const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+        const list = linkedList(data, start, end, dim, false);
+        if (list === list.next) list.steiner = true;
+        queue.push(getLeftmost(list));
+    }
+
+    queue.sort(compareXYSlope);
+
+    // process holes from left to right
+    for (let i = 0; i < queue.length; i++) {
+        outerNode = eliminateHole(queue[i], outerNode);
+    }
+
+    return outerNode;
+}
+
+function compareXYSlope(a, b) {
+    let result = a.x - b.x;
+    // when the left-most point of 2 holes meet at a vertex, sort the holes counterclockwise so that when we find
+    // the bridge to the outer shell is always the point that they meet at.
+    if (result === 0) {
+        result = a.y - b.y;
+        if (result === 0) {
+            const aSlope = (a.next.y - a.y) / (a.next.x - a.x);
+            const bSlope = (b.next.y - b.y) / (b.next.x - b.x);
+            result = aSlope - bSlope;
+        }
+    }
+    return result;
+}
+
+// find a bridge between vertices that connects hole with an outer ring and link it
+function eliminateHole(hole, outerNode) {
+    const bridge = findHoleBridge(hole, outerNode);
+    if (!bridge) {
+        return outerNode;
+    }
+
+    const bridgeReverse = splitPolygon(bridge, hole);
+
+    // filter collinear points around the cuts
+    filterPoints(bridgeReverse, bridgeReverse.next);
+    return filterPoints(bridge, bridge.next);
+}
+
+// David Eberly's algorithm for finding a bridge between hole and outer polygon
+function findHoleBridge(hole, outerNode) {
+    let p = outerNode;
+    const hx = hole.x;
+    const hy = hole.y;
+    let qx = -Infinity;
+    let m;
+
+    // find a segment intersected by a ray from the hole's leftmost point to the left;
+    // segment's endpoint with lesser x will be potential connection point
+    // unless they intersect at a vertex, then choose the vertex
+    if (equals(hole, p)) return p;
+    do {
+        if (equals(hole, p.next)) return p.next;
+        else if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
+            const x = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+            if (x <= hx && x > qx) {
+                qx = x;
+                m = p.x < p.next.x ? p : p.next;
+                if (x === hx) return m; // hole touches outer segment; pick leftmost endpoint
+            }
+        }
+        p = p.next;
+    } while (p !== outerNode);
+
+    if (!m) return null;
+
+    // look for points inside the triangle of hole point, segment intersection and endpoint;
+    // if there are no points found, we have a valid connection;
+    // otherwise choose the point of the minimum angle with the ray as connection point
+
+    const stop = m;
+    const mx = m.x;
+    const my = m.y;
+    let tanMin = Infinity;
+
+    p = m;
+
+    do {
+        if (hx >= p.x && p.x >= mx && hx !== p.x &&
+                pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+
+            const tan = Math.abs(hy - p.y) / (hx - p.x); // tangential
+
+            if (locallyInside(p, hole) &&
+                (tan < tanMin || (tan === tanMin && (p.x > m.x || (p.x === m.x && sectorContainsSector(m, p)))))) {
+                m = p;
+                tanMin = tan;
+            }
+        }
+
+        p = p.next;
+    } while (p !== stop);
+
+    return m;
+}
+
+// whether sector in vertex m contains sector in vertex p in the same coordinates
+function sectorContainsSector(m, p) {
+    return area(m.prev, m, p.prev) < 0 && area(p.next, m, m.next) < 0;
+}
+
+// interlink polygon nodes in z-order
+function indexCurve(start, minX, minY, invSize) {
+    let p = start;
+    do {
+        if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
+        p.prevZ = p.prev;
+        p.nextZ = p.next;
+        p = p.next;
+    } while (p !== start);
+
+    p.prevZ.nextZ = null;
+    p.prevZ = null;
+
+    sortLinked(p);
+}
+
+// Simon Tatham's linked list merge sort algorithm
+// http://www.chiark.greenend.org.uk/~sgtatham/algorithms/listsort.html
+function sortLinked(list) {
+    let numMerges;
+    let inSize = 1;
+
+    do {
+        let p = list;
+        let e;
+        list = null;
+        let tail = null;
+        numMerges = 0;
+
+        while (p) {
+            numMerges++;
+            let q = p;
+            let pSize = 0;
+            for (let i = 0; i < inSize; i++) {
+                pSize++;
+                q = q.nextZ;
+                if (!q) break;
+            }
+            let qSize = inSize;
+
+            while (pSize > 0 || (qSize > 0 && q)) {
+
+                if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
+                    e = p;
+                    p = p.nextZ;
+                    pSize--;
+                } else {
+                    e = q;
+                    q = q.nextZ;
+                    qSize--;
+                }
+
+                if (tail) tail.nextZ = e;
+                else list = e;
+
+                e.prevZ = tail;
+                tail = e;
+            }
+
+            p = q;
+        }
+
+        tail.nextZ = null;
+        inSize *= 2;
+
+    } while (numMerges > 1);
+
+    return list;
+}
+
+// z-order of a point given coords and inverse of the longer side of data bbox
+function zOrder(x, y, minX, minY, invSize) {
+    // coords are transformed into non-negative 15-bit integer range
+    x = (x - minX) * invSize | 0;
+    y = (y - minY) * invSize | 0;
+
+    x = (x | (x << 8)) & 0x00FF00FF;
+    x = (x | (x << 4)) & 0x0F0F0F0F;
+    x = (x | (x << 2)) & 0x33333333;
+    x = (x | (x << 1)) & 0x55555555;
+
+    y = (y | (y << 8)) & 0x00FF00FF;
+    y = (y | (y << 4)) & 0x0F0F0F0F;
+    y = (y | (y << 2)) & 0x33333333;
+    y = (y | (y << 1)) & 0x55555555;
+
+    return x | (y << 1);
+}
+
+// find the leftmost node of a polygon ring
+function getLeftmost(start) {
+    let p = start,
+        leftmost = start;
+    do {
+        if (p.x < leftmost.x || (p.x === leftmost.x && p.y < leftmost.y)) leftmost = p;
+        p = p.next;
+    } while (p !== start);
+
+    return leftmost;
+}
+
+// check if a point lies within a convex triangle
+function pointInTriangle(ax, ay, bx, by, cx, cy, px, py) {
+    return (cx - px) * (ay - py) >= (ax - px) * (cy - py) &&
+           (ax - px) * (by - py) >= (bx - px) * (ay - py) &&
+           (bx - px) * (cy - py) >= (cx - px) * (by - py);
+}
+
+// check if a point lies within a convex triangle but false if its equal to the first point of the triangle
+function pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, px, py) {
+    return !(ax === px && ay === py) && pointInTriangle(ax, ay, bx, by, cx, cy, px, py);
+}
+
+// check if a diagonal between two polygon nodes is valid (lies in polygon interior)
+function isValidDiagonal(a, b) {
+    return a.next.i !== b.i && a.prev.i !== b.i && !intersectsPolygon(a, b) && // doesn't intersect other edges
+           (locallyInside(a, b) && locallyInside(b, a) && middleInside(a, b) && // locally visible
+            (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
+            equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0); // special zero-length case
+}
+
+// signed area of a triangle
+function area(p, q, r) {
+    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+}
+
+// check if two points are equal
+function equals(p1, p2) {
+    return p1.x === p2.x && p1.y === p2.y;
+}
+
+// check if two segments intersect
+function intersects(p1, q1, p2, q2) {
+    const o1 = sign(area(p1, q1, p2));
+    const o2 = sign(area(p1, q1, q2));
+    const o3 = sign(area(p2, q2, p1));
+    const o4 = sign(area(p2, q2, q1));
+
+    if (o1 !== o2 && o3 !== o4) return true; // general case
+
+    if (o1 === 0 && onSegment(p1, p2, q1)) return true; // p1, q1 and p2 are collinear and p2 lies on p1q1
+    if (o2 === 0 && onSegment(p1, q2, q1)) return true; // p1, q1 and q2 are collinear and q2 lies on p1q1
+    if (o3 === 0 && onSegment(p2, p1, q2)) return true; // p2, q2 and p1 are collinear and p1 lies on p2q2
+    if (o4 === 0 && onSegment(p2, q1, q2)) return true; // p2, q2 and q1 are collinear and q1 lies on p2q2
+
+    return false;
+}
+
+// for collinear points p, q, r, check if point q lies on segment pr
+function onSegment(p, q, r) {
+    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+}
+
+function sign(num) {
+    return num > 0 ? 1 : num < 0 ? -1 : 0;
+}
+
+// check if a polygon diagonal intersects any polygon segments
+function intersectsPolygon(a, b) {
+    let p = a;
+    do {
+        if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i &&
+                intersects(p, p.next, a, b)) return true;
+        p = p.next;
+    } while (p !== a);
+
+    return false;
+}
+
+// check if a polygon diagonal is locally inside the polygon
+function locallyInside(a, b) {
+    return area(a.prev, a, a.next) < 0 ?
+        area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 :
+        area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
+}
+
+// check if the middle point of a polygon diagonal is inside the polygon
+function middleInside(a, b) {
+    let p = a;
+    let inside = false;
+    const px = (a.x + b.x) / 2;
+    const py = (a.y + b.y) / 2;
+    do {
+        if (((p.y > py) !== (p.next.y > py)) && p.next.y !== p.y &&
+                (px < (p.next.x - p.x) * (py - p.y) / (p.next.y - p.y) + p.x))
+            inside = !inside;
+        p = p.next;
+    } while (p !== a);
+
+    return inside;
+}
+
+// link two polygon vertices with a bridge; if the vertices belong to the same ring, it splits polygon into two;
+// if one belongs to the outer ring and another to a hole, it merges it into a single ring
+function splitPolygon(a, b) {
+    const a2 = createNode(a.i, a.x, a.y),
+        b2 = createNode(b.i, b.x, b.y),
+        an = a.next,
+        bp = b.prev;
+
+    a.next = b;
+    b.prev = a;
+
+    a2.next = an;
+    an.prev = a2;
+
+    b2.next = a2;
+    a2.prev = b2;
+
+    bp.next = b2;
+    b2.prev = bp;
+
+    return b2;
+}
+
+// create a node and optionally link it with previous one (in a circular doubly linked list)
+function insertNode(i, x, y, last) {
+    const p = createNode(i, x, y);
+
+    if (!last) {
+        p.prev = p;
+        p.next = p;
+
+    } else {
+        p.next = last.next;
+        p.prev = last;
+        last.next.prev = p;
+        last.next = p;
+    }
+    return p;
+}
+
+function removeNode(p) {
+    p.next.prev = p.prev;
+    p.prev.next = p.next;
+
+    if (p.prevZ) p.prevZ.nextZ = p.nextZ;
+    if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+}
+
+function createNode(i, x, y) {
+    return {
+        i, // vertex index in coordinates array
+        x, y, // vertex coordinates
+        prev: null, // previous and next vertex nodes in a polygon ring
+        next: null,
+        z: 0, // z-order curve value
+        prevZ: null, // previous and next nodes in z-order
+        nextZ: null,
+        steiner: false // indicates whether this is a steiner point
+    };
+}
+
+// return a percentage difference between the polygon area and its triangulation area;
+// used to verify correctness of triangulation
+function deviation(data, holeIndices, dim, triangles) {
+    const hasHoles = holeIndices && holeIndices.length;
+    const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+
+    let polygonArea = Math.abs(signedArea(data, 0, outerLen, dim));
+    if (hasHoles) {
+        for (let i = 0, len = holeIndices.length; i < len; i++) {
+            const start = holeIndices[i] * dim;
+            const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+            polygonArea -= Math.abs(signedArea(data, start, end, dim));
+        }
+    }
+
+    let trianglesArea = 0;
+    for (let i = 0; i < triangles.length; i += 3) {
+        const a = triangles[i] * dim;
+        const b = triangles[i + 1] * dim;
+        const c = triangles[i + 2] * dim;
+        trianglesArea += Math.abs(
+            (data[a] - data[c]) * (data[b + 1] - data[a + 1]) -
+            (data[a] - data[b]) * (data[c + 1] - data[a + 1]));
+    }
+
+    return polygonArea === 0 && trianglesArea === 0 ? 0 :
+        Math.abs((trianglesArea - polygonArea) / polygonArea);
+}
+
+function signedArea(data, start, end, dim) {
+    let sum = 0;
+    for (let i = start, j = end - dim; i < end; i += dim) {
+        sum += (data[j] - data[i]) * (data[i + 1] + data[j + 1]);
+        j = i;
+    }
+    return sum;
+}
+
+// turn a polygon in a multi-dimensional array form (e.g. as in GeoJSON) into a form Earcut accepts
+function flatten(data) {
+    const vertices = [];
+    const holes = [];
+    const dimensions = data[0][0].length;
+    let holeIndex = 0;
+    let prevLen = 0;
+
+    for (const ring of data) {
+        for (const p of ring) {
+            for (let d = 0; d < dimensions; d++) vertices.push(p[d]);
+        }
+        if (prevLen) {
+            holeIndex += prevLen;
+            holes.push(holeIndex);
+        }
+        prevLen = ring.length;
+    }
+    return {vertices, holes, dimensions};
+}
+
+
+/* Open Sans ExtraBold, digitized data (c) 2010–2011 Google Corporation. Modified polygon subset. Apache License 2.0. */
+const GLYPH={"A":[1487,[[[1055,0],[983,274],[508,274],[434,0],[0,0],[477,1468],[1004,1468],[1487,0]],[[901,598],[838,838],[829,872],[819,910],[808,951],[797,996],[784,1045],[772,1093],[763,1135],[754,1171],[748,1202],[743,1227],[739,1204],[733,1176],[726,1142],[717,1103],[708,1059],[695,1003],[676,929],[653,837],[624,727],[590,598]]]],"B":[1380,[[[158,1462],[668,1462],[781,1458],[882,1448],[970,1430],[1047,1405],[1110,1374],[1162,1334],[1203,1287],[1232,1232],[1249,1169],[1255,1098],[1252,1050],[1245,1005],[1232,963],[1215,924],[1192,888],[1165,856],[1135,828],[1102,806],[1066,788],[1026,776],[1026,766],[1077,750],[1123,730],[1162,706],[1196,678],[1223,646],[1245,610],[1262,571],[1274,527],[1282,480],[1284,428],[1278,352],[1260,282],[1230,220],[1188,164],[1134,114],[1070,73],[997,41],[916,18],[826,5],[727,0],[158,0]],[[553,901],[672,901],[704,902],[734,907],[760,914],[783,923],[804,936],[821,951],[833,969],[843,990],[848,1014],[850,1040],[843,1084],[820,1119],[783,1143],[731,1158],[664,1163],[553,1163]],[[553,612],[553,305],[692,305],[759,311],[810,330],[847,361],[870,405],[877,461],[875,489],[869,514],[859,536],[845,556],[828,573],[806,587],[781,598],[752,606],[720,610],[684,612]]]],"C":[1329,[[[809,1159],[755,1154],[706,1141],[662,1117],[623,1085],[589,1044],[561,994],[538,937],[523,873],[513,803],[510,725],[523,573],[561,455],[626,371],[715,320],[831,303],[870,304],[908,307],[945,313],[982,320],[1019,330],[1055,341],[1092,353],[1129,366],[1165,380],[1202,395],[1202,61],[1127,32],[1048,9],[965,-7],[878,-17],[788,-20],[662,-12],[548,11],[446,49],[357,103],[280,172],[217,256],[167,353],[132,464],[111,589],[104,727],[107,816],[118,900],[135,980],[159,1055],[190,1126],[227,1192],[270,1251],[319,1304],[374,1350],[436,1390],[502,1423],[573,1450],[649,1468],[728,1479],[813,1483],[907,1479],[999,1467],[1090,1446],[1179,1417],[1266,1380],[1145,1069],[1113,1084],[1080,1097],[1048,1110],[1015,1122],[983,1133],[950,1142],[916,1150],[881,1155],[846,1158],[809,1159]]]],"D":[1503,[[[1399,762],[1391,622],[1367,496],[1326,383],[1270,284],[1198,198],[1111,127],[1010,71],[897,32],[770,8],[631,0],[158,0],[158,1462],[664,1462],[798,1455],[920,1433],[1029,1397],[1124,1347],[1208,1282],[1277,1204],[1330,1112],[1368,1008],[1391,892],[1399,762]],[[989,748],[986,824],[976,892],[960,952],[938,1003],[910,1046],[875,1081],[833,1108],[784,1127],[730,1139],[668,1143],[553,1143],[553,324],[641,324],[709,328],[770,341],[822,362],[868,391],[905,428],[935,474],[959,530],[976,594],[986,666],[989,748]]]],"E":[1124,[[[1026,0],[158,0],[158,1462],[1026,1462],[1026,1145],[553,1145],[553,915],[991,915],[991,598],[553,598],[553,322],[1026,322]]]],"F":[1104,[[[547,0],[158,0],[158,1462],[1022,1462],[1022,1145],[547,1145],[547,866],[985,866],[985,549],[547,549]]]],"G":[1516,[[[745,856],[1376,856],[1376,68],[1271,36],[1162,12],[1049,-6],[932,-16],[811,-20],[682,-12],[565,11],[461,51],[368,105],[288,176],[222,261],[170,360],[133,471],[111,596],[104,735],[112,870],[136,993],[177,1103],[233,1201],[306,1286],[393,1357],[494,1412],[607,1451],[733,1475],[872,1483],[927,1482],[980,1479],[1032,1474],[1083,1466],[1132,1457],[1180,1446],[1225,1434],[1268,1421],[1308,1406],[1346,1391],[1221,1081],[1157,1109],[1090,1131],[1020,1147],[948,1156],[874,1159],[808,1154],[748,1141],[695,1118],[647,1087],[606,1046],[572,997],[546,941],[527,877],[516,805],[512,725],[515,647],[526,577],[543,514],[567,459],[598,412],[635,373],[678,344],[727,322],[783,309],[844,305],[879,306],[912,308],[945,311],[976,316],[1006,322],[1006,551],[745,551]]]],"H":[1569,[[[1411,0],[1014,0],[1014,596],[555,596],[555,0],[158,0],[158,1462],[555,1462],[555,920],[1014,920],[1014,1462],[1411,1462]]]],"I":[713,[[[158,0],[158,1462],[555,1462],[555,0]]]],"J":[721,[[[43,-459],[0,-458],[-42,-456],[-83,-451],[-123,-446],[-162,-438],[-162,-131],[-149,-133],[-136,-136],[-122,-139],[-108,-142],[-94,-144],[-79,-147],[-64,-149],[-49,-151],[-33,-152],[-16,-152],[21,-150],[53,-143],[81,-131],[105,-114],[124,-93],[139,-66],[151,-32],[159,8],[164,55],[166,109],[166,1462],[563,1462],[563,143],[558,30],[542,-71],[516,-161],[480,-240],[433,-306],[376,-361],[308,-404],[230,-435],[142,-453],[43,-459]]]],"K":[1407,[[[1407,0],[961,0],[672,559],[555,489],[555,0],[158,0],[158,1462],[555,1462],[555,827],[569,853],[589,885],[613,923],[642,966],[676,1014],[983,1462],[1415,1462],[954,807]]]],"L":[1192,[[[158,0],[158,1462],[553,1462],[553,319],[1116,319],[1116,0]]]],"M":[1980,[[[795,0],[496,1053],[487,1053],[495,950],[500,857],[505,773],[507,699],[508,635],[508,0],[158,0],[158,1462],[684,1462],[989,424],[997,424],[1296,1462],[1823,1462],[1823,0],[1460,0],[1460,641],[1460,661],[1460,683],[1461,705],[1461,728],[1462,752],[1463,783],[1465,829],[1467,889],[1471,963],[1475,1051],[1466,1051],[1171,0]]]],"N":[1708,[[[1550,0],[1032,0],[498,1030],[489,1030],[496,937],[501,854],[505,780],[507,715],[508,659],[508,0],[158,0],[158,1462],[674,1462],[1206,446],[1212,446],[1207,531],[1203,609],[1200,680],[1199,744],[1198,801],[1198,1462],[1550,1462]]]],"O":[1632,[[[1526,733],[1519,592],[1497,466],[1461,354],[1410,256],[1345,172],[1266,103],[1173,49],[1067,11],[948,-12],[815,-20],[684,-12],[565,11],[460,49],[367,104],[288,173],[222,257],[170,356],[133,468],[111,594],[104,735],[111,874],[133,999],[170,1111],[221,1209],[286,1292],[366,1361],[459,1416],[565,1454],[684,1477],[817,1485],[950,1477],[1069,1454],[1175,1416],[1267,1363],[1346,1294],[1411,1210],[1461,1113],[1497,1000],[1519,874],[1526,733]],[[520,733],[532,580],[567,462],[626,377],[709,326],[815,309],[872,313],[923,325],[967,346],[1005,375],[1038,412],[1064,458],[1084,513],[1098,577],[1107,650],[1110,733],[1107,816],[1098,890],[1084,955],[1063,1010],[1036,1056],[1004,1094],[966,1123],[922,1144],[872,1157],[817,1161],[710,1144],[627,1093],[568,1007],[532,887],[520,733]]]],"P":[1294,[[[1219,997],[1213,903],[1196,819],[1167,743],[1127,676],[1074,618],[1012,570],[939,533],[857,506],[766,490],[664,485],[553,485],[553,0],[158,0],[158,1462],[664,1462],[769,1457],[864,1443],[947,1418],[1019,1385],[1080,1341],[1130,1289],[1169,1228],[1197,1159],[1213,1082],[1219,997]],[[553,807],[625,807],[659,809],[690,815],[719,825],[744,839],[766,857],[785,879],[800,903],[811,931],[817,961],[819,995],[812,1048],[793,1090],[760,1119],[714,1137],[655,1143],[553,1143]]]],"Q":[1632,[[[1526,733],[1513,547],[1475,387],[1412,253],[1324,145],[1210,63],[1567,-348],[1075,-348],[817,-23],[816,-22],[816,-21],[815,-20],[684,-12],[565,11],[460,49],[367,104],[288,173],[222,257],[170,356],[133,468],[111,594],[104,735],[111,874],[133,999],[170,1111],[221,1209],[286,1292],[366,1361],[459,1416],[565,1454],[684,1477],[817,1485],[950,1477],[1069,1454],[1175,1416],[1267,1363],[1346,1294],[1411,1210],[1461,1113],[1497,1000],[1519,874],[1526,733]],[[520,733],[532,580],[567,462],[626,377],[709,326],[815,309],[872,313],[923,325],[967,346],[1005,375],[1038,412],[1064,458],[1084,513],[1098,577],[1107,650],[1110,733],[1107,816],[1098,890],[1084,955],[1063,1010],[1036,1056],[1004,1094],[966,1123],[922,1144],[872,1157],[817,1161],[710,1144],[627,1093],[568,1007],[532,887],[520,733]]]],"R":[1386,[[[553,532],[553,0],[158,0],[158,1462],[637,1462],[852,1445],[1018,1393],[1138,1306],[1209,1186],[1233,1030],[1223,933],[1193,845],[1144,767],[1074,697],[985,637],[1411,0],[963,0],[653,532]],[[553,829],[627,829],[702,836],[759,858],[801,895],[826,946],[834,1012],[826,1066],[802,1109],[761,1139],[704,1157],[631,1163],[553,1163]]]],"S":[1182,[[[1114,444],[1111,391],[1103,340],[1089,292],[1070,246],[1045,202],[1015,162],[980,125],[940,93],[896,64],[846,38],[792,17],[735,1],[674,-11],[609,-18],[541,-20],[484,-19],[432,-17],[383,-13],[337,-7],[296,0],[256,10],[216,22],[174,36],[132,53],[90,72],[90,424],[136,402],[182,382],[229,364],[277,348],[325,334],[373,322],[419,313],[464,306],[507,302],[549,301],[582,302],[612,306],[638,312],[660,321],[678,332],[693,345],[704,359],[712,374],[717,392],[719,410],[718,422],[716,433],[713,443],[708,453],[702,462],[695,471],[686,480],[675,490],[663,499],[650,508],[630,519],[601,534],[562,553],[513,576],[455,602],[401,628],[352,653],[309,679],[272,703],[240,728],[213,753],[189,780],[168,808],[150,837],[134,868],[122,901],[112,936],[105,973],[101,1013],[100,1055],[106,1132],[124,1202],[153,1265],[194,1321],[247,1370],[310,1411],[382,1442],[463,1465],[553,1478],[651,1483],[742,1479],[834,1466],[927,1445],[1020,1416],[1114,1378],[993,1073],[913,1107],[838,1133],[767,1152],[701,1163],[639,1167],[610,1166],[584,1163],[562,1157],[543,1150],[527,1140],[514,1129],[505,1116],[498,1103],[493,1088],[492,1073],[494,1056],[499,1040],[508,1025],[520,1010],[536,996],[560,980],[596,960],[645,935],[705,906],[778,872],[849,838],[911,802],[963,766],[1006,728],[1040,690],[1067,649],[1087,604],[1102,554],[1111,501],[1114,444]]]],"T":[1210,[[[803,0],[408,0],[408,1139],[51,1139],[51,1462],[1159,1462],[1159,1139],[803,1139]]]],"U":[1550,[[[1401,1462],[1401,582],[1395,472],[1375,373],[1342,284],[1297,206],[1238,138],[1167,81],[1085,37],[992,5],[887,-14],[770,-20],[656,-14],[553,4],[461,35],[380,78],[310,133],[252,200],[208,277],[176,365],[156,464],[150,573],[150,1462],[547,1462],[547,604],[549,545],[556,494],[568,449],[584,410],[605,379],[630,354],[660,334],[694,320],[733,312],[776,309],[822,312],[862,320],[897,334],[927,353],[952,378],[971,410],[987,448],[997,494],[1004,546],[1006,606],[1006,1462]]]],"V":[1421,[[[979,1462],[1421,1462],[942,0],[477,0],[0,1462],[444,1462],[643,721],[666,628],[684,547],[697,479],[706,422],[711,377],[714,406],[719,439],[724,474],[731,511],[739,552],[747,592],[755,629],[762,662],[769,691],[776,717]]]],"W":[2128,[[[1737,0],[1270,0],[1130,637],[1126,656],[1120,682],[1114,713],[1107,752],[1098,796],[1090,842],[1083,885],[1077,925],[1071,961],[1067,995],[1063,968],[1059,938],[1054,906],[1048,871],[1041,834],[1034,796],[1027,759],[1020,723],[1013,689],[1006,656],[994,604],[974,512],[945,381],[907,210],[860,0],[393,0],[31,1462],[412,1462],[571,729],[591,636],[609,550],[624,473],[636,404],[645,342],[651,386],[659,435],[668,491],[679,552],[692,619],[705,687],[718,749],[730,807],[742,861],[754,909],[883,1462],[1249,1462],[1374,909],[1387,854],[1400,796],[1413,735],[1426,670],[1439,602],[1451,536],[1462,477],[1471,425],[1478,380],[1483,342],[1490,393],[1501,457],[1515,534],[1533,624],[1554,727],[1716,1462],[2097,1462]]]],"X":[1481,[[[1475,0],[1018,0],[733,457],[451,0],[4,0],[489,748],[33,1462],[471,1462],[735,1010],[989,1462],[1440,1462],[977,717]]]],"Y":[1360,[[[680,920],[932,1462],[1360,1462],[879,571],[879,0],[481,0],[481,559],[0,1462],[430,1462]]]],"Z":[1251,[[[1200,0],[61,0],[61,244],[694,1143],[76,1143],[76,1462],[1184,1462],[1184,1219],[551,319],[1200,319]]]],"0":[1200,[[[1128,729],[1123,582],[1107,452],[1081,338],[1045,241],[998,160],[940,95],[872,45],[792,9],[702,-13],[600,-20],[500,-12],[411,10],[332,48],[263,101],[205,168],[157,251],[120,348],[93,461],[77,588],[72,729],[77,877],[93,1008],[119,1122],[155,1220],[202,1301],[260,1367],[328,1417],[408,1454],[498,1476],[600,1483],[699,1475],[788,1453],[867,1415],[936,1362],[994,1294],[1042,1211],[1080,1112],[1107,999],[1123,872],[1128,729]],[[465,729],[466,636],[470,555],[476,487],[485,431],[496,388],[510,355],[528,328],[548,310],[572,299],[600,295],[628,299],[652,310],[673,330],[691,356],[704,391],[715,435],[724,491],[730,559],[734,638],[735,729],[734,820],[730,900],[724,968],[715,1025],[704,1070],[690,1105],[672,1132],[652,1151],[628,1163],[600,1167],[572,1163],[548,1152],[528,1133],[510,1107],[496,1073],[485,1029],[476,973],[470,904],[466,823],[465,729]]]],"1":[1200,[[[942,0],[541,0],[541,774],[541,829],[542,883],[543,935],[545,984],[547,1032],[531,1014],[515,995],[496,977],[476,957],[455,938],[289,801],[84,1053],[586,1462],[942,1462]]]],"2":[1200,[[[1122,0],[61,0],[61,260],[418,621],[475,681],[523,733],[563,776],[595,812],[618,840],[636,863],[651,884],[664,904],[675,923],[684,940],[690,957],[696,974],[699,992],[701,1010],[702,1028],[701,1050],[696,1070],[689,1088],[678,1104],[665,1118],[649,1130],[631,1139],[610,1146],[587,1150],[561,1151],[533,1149],[506,1145],[478,1137],[450,1126],[422,1112],[393,1095],[362,1074],[330,1051],[297,1024],[262,995],[45,1249],[89,1287],[130,1321],[168,1350],[203,1374],[235,1394],[266,1410],[299,1425],[332,1438],[367,1450],[402,1460],[439,1468],[478,1475],[519,1479],[562,1482],[606,1483],[662,1481],[715,1475],[765,1465],[814,1451],[860,1433],[902,1411],[941,1386],[975,1358],[1006,1326],[1032,1290],[1054,1252],[1072,1213],[1084,1171],[1092,1128],[1094,1083],[1093,1049],[1091,1016],[1086,984],[1080,954],[1072,924],[1063,895],[1051,866],[1038,837],[1023,809],[1006,780],[987,752],[965,723],[941,693],[915,663],[886,632],[850,595],[800,547],[736,488],[659,418],[569,336],[569,326],[1122,326]]]],"3":[1200,[[[1073,1145],[1070,1092],[1060,1042],[1043,996],[1020,952],[990,912],[954,875],[912,842],[864,814],[810,790],[750,770],[750,764],[882,735],[984,687],[1057,617],[1101,528],[1116,418],[1110,340],[1090,269],[1058,205],[1013,147],[954,97],[885,55],[805,22],[715,-1],[616,-15],[506,-20],[460,-19],[414,-17],[371,-14],[328,-9],[288,-3],[247,5],[205,15],[161,27],[116,42],[70,59],[70,387],[109,368],[147,352],[186,337],[226,325],[266,314],[305,306],[343,299],[379,295],[415,292],[449,291],[498,292],[542,297],[580,304],[612,314],[638,328],[660,344],[676,364],[688,386],[696,412],[698,442],[697,465],[693,486],[687,504],[678,520],[667,534],[653,547],[636,558],[616,568],[593,576],[567,584],[538,590],[505,594],[469,597],[430,599],[387,600],[297,600],[297,897],[389,897],[497,903],[582,922],[642,952],[678,996],[690,1051],[688,1073],[683,1093],[674,1110],[662,1125],[646,1137],[627,1147],[605,1155],[581,1161],[555,1164],[526,1165],[470,1161],[412,1150],[354,1131],[296,1105],[236,1071],[72,1335],[119,1365],[166,1392],[213,1414],[261,1434],[310,1449],[360,1461],[413,1471],[468,1478],[527,1482],[588,1483],[675,1479],[754,1469],[825,1451],[888,1425],[944,1393],[990,1354],[1027,1310],[1052,1261],[1068,1205],[1073,1145]]]],"4":[1200,[[[1169,283],[1008,283],[1008,0],[618,0],[618,283],[35,283],[35,573],[643,1462],[1008,1462],[1008,578],[1169,578]],[[618,578],[618,748],[618,769],[619,792],[619,818],[620,846],[622,878],[623,907],[624,930],[625,947],[626,958],[627,963],[616,963],[602,933],[587,903],[572,874],[556,846],[539,819],[377,578]]]],"5":[1200,[[[664,958],[713,956],[761,949],[806,937],[850,921],[892,900],[931,874],[966,845],[997,812],[1025,775],[1050,734],[1070,690],[1086,643],[1097,594],[1104,542],[1106,487],[1100,394],[1082,309],[1053,234],[1012,168],[958,111],[893,64],[816,27],[727,1],[626,-15],[512,-20],[413,-17],[322,-7],[239,8],[163,31],[94,59],[94,383],[130,368],[167,353],[206,340],[248,328],[290,317],[333,308],[373,300],[411,295],[446,292],[479,291],[521,293],[559,298],[593,308],[622,321],[648,338],[669,358],[686,382],[698,409],[705,440],[707,475],[705,507],[697,536],[685,562],[669,586],[647,606],[621,623],[589,636],[553,645],[511,651],[465,653],[427,652],[388,647],[348,640],[307,631],[264,618],[119,690],[174,1462],[1008,1462],[1008,1133],[510,1133],[492,940],[521,945],[547,950],[569,953],[588,955],[603,956],[616,957],[629,957],[641,958],[653,958],[664,958]]]],"6":[1200,[[[70,618],[74,736],[84,844],[102,943],[126,1033],[158,1114],[196,1186],[241,1249],[292,1305],[351,1353],[416,1393],[487,1425],[565,1451],[649,1469],[739,1479],[836,1483],[873,1482],[912,1480],[954,1477],[998,1472],[1044,1466],[1044,1157],[1003,1164],[961,1169],[918,1173],[873,1175],[827,1176],[752,1173],[685,1162],[626,1145],[575,1120],[532,1089],[497,1050],[468,1002],[447,945],[433,879],[426,805],[438,805],[478,866],[527,914],[585,948],[652,968],[727,975],[802,970],[869,955],[930,930],[983,895],[1030,850],[1069,796],[1098,734],[1120,664],[1133,586],[1137,500],[1132,408],[1115,323],[1088,247],[1050,179],[1001,120],[942,70],[875,30],[799,2],[714,-14],[621,-20],[522,-13],[432,7],[351,40],[279,88],[216,148],[163,221],[123,304],[93,398],[76,503],[70,618]],[[612,293],[636,295],[659,301],[679,310],[698,323],[714,340],[728,361],[740,387],[748,418],[752,453],[754,492],[748,556],[732,606],[704,642],[666,663],[616,670],[590,668],[566,663],[544,653],[524,641],[506,624],[491,605],[478,584],[470,562],[465,538],[463,512],[465,475],[470,441],[478,409],[489,380],[504,354],[521,332],[541,315],[563,303],[586,295],[612,293]]]],"7":[1200,[[[209,0],[711,1133],[78,1133],[78,1460],[1133,1460],[1133,1227],[618,0]]]],"8":[1200,[[[604,1483],[692,1479],[772,1468],[844,1450],[908,1423],[964,1390],[1010,1350],[1046,1303],[1072,1250],[1087,1191],[1092,1126],[1090,1081],[1082,1038],[1070,997],[1053,959],[1032,922],[1005,888],[972,856],[934,826],[890,797],[840,770],[901,733],[954,696],[1000,660],[1038,623],[1068,586],[1092,549],[1111,511],[1124,471],[1132,431],[1135,389],[1129,315],[1112,247],[1084,187],[1045,133],[994,87],[933,48],[863,19],[784,-3],[697,-16],[600,-20],[502,-16],[413,-3],[334,18],[265,47],[205,84],[156,130],[117,183],[90,243],[73,310],[68,385],[70,434],[78,481],[90,524],[107,564],[129,602],[157,637],[191,671],[232,703],[280,734],[334,764],[290,796],[251,828],[217,862],[188,896],[164,932],[145,968],[130,1006],[119,1045],[113,1086],[111,1128],[116,1192],[132,1250],[158,1303],[195,1349],[242,1390],[298,1423],[363,1450],[435,1468],[516,1479],[604,1483]],[[430,401],[432,377],[437,355],[446,335],[458,317],[474,302],[493,288],[515,278],[539,270],[566,266],[596,264],[659,269],[709,285],[744,310],[765,347],[772,393],[770,413],[766,432],[758,451],[747,470],[734,490],[716,509],[693,530],[666,551],[633,573],[596,596],[562,577],[533,558],[507,539],[486,520],[468,502],[454,483],[444,463],[436,443],[432,422],[430,401]],[[602,1198],[582,1197],[564,1193],[547,1187],[531,1179],[516,1168],[503,1156],[494,1142],[487,1127],[482,1110],[481,1092],[486,1058],[500,1026],[523,996],[556,967],[598,940],[625,956],[648,972],[667,987],[683,1001],[695,1015],[704,1029],[712,1044],[717,1059],[720,1075],[721,1092],[720,1110],[715,1127],[708,1143],[699,1157],[686,1169],[671,1179],[656,1188],[639,1193],[621,1197],[602,1198]]]],"9":[1200,[[[1133,793],[1126,631],[1103,488],[1066,364],[1015,258],[948,172],[865,103],[764,49],[646,11],[510,-12],[356,-20],[305,-20],[259,-18],[218,-16],[183,-14],[152,-10],[152,303],[186,297],[221,293],[255,290],[290,288],[324,287],[405,291],[478,301],[543,318],[601,343],[651,374],[693,413],[726,461],[751,516],[768,579],[776,651],[764,651],[748,624],[733,600],[718,579],[702,561],[687,547],[671,535],[654,524],[635,514],[615,505],[594,498],[571,492],[546,487],[518,484],[489,482],[457,481],[384,486],[318,501],[259,527],[206,562],[160,608],[121,663],[92,725],[70,795],[57,873],[53,958],[59,1051],[75,1136],[103,1212],[142,1280],[192,1339],[251,1389],[319,1427],[395,1455],[479,1471],[571,1477],[673,1470],[766,1449],[849,1413],[922,1363],[986,1299],[1039,1222],[1080,1133],[1109,1031],[1127,918],[1133,793]],[[582,1161],[557,1159],[534,1153],[513,1144],[494,1131],[476,1114],[462,1093],[450,1067],[442,1037],[438,1002],[436,963],[437,932],[442,903],[449,877],[458,853],[471,832],[486,815],[505,801],[526,792],[551,786],[578,784],[603,786],[627,792],[650,801],[671,814],[691,831],[708,851],[722,872],[731,894],[737,918],[739,944],[737,979],[732,1011],[723,1042],[711,1070],[694,1097],[675,1120],[655,1138],[633,1151],[608,1158],[582,1161]]]]," ":[532,[]],"!":[594,[[[463,516],[133,516],[82,1462],[514,1462]],[[86,166],[88,201],[95,232],[105,261],[121,286],[140,308],[164,326],[191,340],[222,350],[258,356],[297,358],[336,356],[371,350],[402,340],[429,326],[452,308],[471,286],[485,261],[496,232],[502,201],[504,166],[502,132],[495,100],[484,72],[469,47],[450,26],[426,8],[399,-7],[369,-17],[334,-23],[297,-25],[259,-23],[225,-17],[194,-7],[166,7],[142,26],[122,48],[106,72],[95,100],[88,132],[86,166]]]],"+":[1159,[[[444,588],[72,588],[72,856],[444,856],[444,1223],[713,1223],[713,856],[1085,856],[1085,588],[713,588],[713,227],[444,227]]]],"-":[651,[[[43,393],[43,705],[608,705],[608,393]]]],".":[592,[[[86,166],[88,201],[95,233],[106,261],[121,286],[140,308],[164,326],[192,340],[224,350],[259,356],[299,358],[337,356],[371,350],[401,340],[428,326],[451,308],[470,286],[485,261],[496,233],[502,201],[504,166],[502,132],[495,100],[484,72],[469,47],[450,26],[426,8],[399,-7],[369,-17],[336,-23],[299,-25],[261,-23],[227,-17],[195,-7],[167,7],[143,25],[122,47],[107,72],[95,100],[88,131],[86,166]]]],"'":[598,[[[477,1462],[436,934],[162,934],[121,1462]]]],"&":[1636,[[[1141,0],[1042,102],[1007,81],[975,62],[946,46],[919,34],[894,24],[871,16],[846,8],[820,2],[794,-4],[766,-9],[736,-13],[705,-16],[672,-18],[638,-20],[602,-20],[540,-18],[481,-11],[426,-1],[373,15],[322,34],[276,57],[234,84],[197,114],[165,148],[136,185],[113,225],[95,267],[82,311],[75,357],[72,406],[83,506],[116,596],[170,676],[246,746],[344,807],[320,835],[299,864],[280,894],[262,924],[248,956],[235,988],[226,1022],[219,1057],[214,1094],[213,1133],[218,1194],[233,1250],[257,1301],[292,1347],[336,1387],[389,1421],[450,1447],[518,1466],[593,1477],[676,1481],[757,1477],[830,1466],[896,1447],[954,1421],[1004,1388],[1046,1348],[1080,1302],[1103,1251],[1117,1195],[1122,1133],[1119,1089],[1112,1047],[1099,1006],[1081,966],[1058,928],[1030,890],[996,854],[956,818],[910,784],[858,750],[1057,561],[1085,608],[1110,658],[1130,710],[1148,764],[1161,821],[1567,821],[1554,766],[1537,711],[1519,655],[1497,600],[1472,544],[1446,490],[1418,440],[1389,392],[1359,348],[1327,307],[1647,0]],[[475,434],[477,410],[482,387],[491,367],[504,348],[520,331],[539,317],[561,305],[584,297],[611,293],[639,291],[661,292],[682,293],[702,296],[721,301],[739,306],[755,312],[770,319],[783,325],[795,333],[805,340],[557,592],[527,566],[505,537],[488,506],[478,471],[475,434]],[[770,1133],[769,1152],[765,1168],[760,1182],[752,1194],[742,1204],[730,1212],[717,1217],[702,1222],[687,1224],[670,1225],[654,1224],[638,1221],[623,1216],[610,1209],[596,1200],[585,1189],[576,1175],[570,1159],[566,1141],[565,1120],[569,1090],[579,1059],[597,1028],[621,997],[653,965],[675,978],[694,993],[712,1008],[727,1024],[740,1042],[751,1060],[759,1078],[765,1096],[769,1114],[770,1133]]]]};
+
+/* Millimetres, z up. Each surface shares the exact vertices of the adjoining wall.
+ * Counter faces in letters belong to the base plane. No intersecting text shells. */
+const Solid = (()=>{
+  const tau=Math.PI*2, abs=Math.abs, min=Math.min, max=Math.max, f=Math.fround;
+  const clamp=(n,a,b)=>min(b,max(a,n)), signed=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const area=p=>p.reduce((s,a,i)=>s+signed([0,0],a,p[(i+1)%p.length]),0)/2;
+  function clean(p){
+    p=p.map(v=>v.map(f));let changed=true;
+    while(changed&&p.length>=3){changed=false;
+      for(let i=p.length-1;i>=0;i--){let a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length];
+        if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-5||abs(signed(a,b,c))<1e-9){p.splice(i,1);changed=true;}
+      }
+    }if(p.length<3)throw Error('A contour is too small.');return area(p)>0?p:p.reverse();
+  }
+  function inside(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit;
+  }return hit;}
+  function rr(w,h,r){const p=[];r=min(w/2-.25,h/2-.25,r);
+    for(let k=0;k<4;k++)for(let i=0;i<=12;i++){
+      let a=(k+i/12)*tau/4;p.push([(k===0||k===3?1:-1)*(w/2-r)+r*Math.cos(a),(k<2?1:-1)*(h/2-r)+r*Math.sin(a)]);
+    }return clean(p);
+  }
+  function circle(r,x=0,y=0,n=64){return clean(Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),y+r*Math.sin(i*tau/n)]));}
+  function heart(w){
+    let p=[[0,27]];
+    for(let [b,c,d,n] of [[[4,27],[6,44],[24,44],22],[[39,44],[50,32],[50,17],26],[[50,-5],[23,-28],[3,-44],32],[[1.2,-45.4],[1,-45.5],[0,-45.5],8]]){
+      const a=p[p.length-1];for(let i=1;i<=n;i++){let t=i/n,q=1-t;p.push([0,1].map(k=>q*q*q*a[k]+3*t*q*q*b[k]+3*q*t*t*c[k]+t*t*t*d[k]));}
+    }return clean(p.concat(p.slice(1,-1).reverse().map(([x,y])=>[-x,y])).map(([x,y])=>[x*w/100,y*w/100]));
+  }
+  function star(w){
+    const s=Array.from({length:10},(_,i)=>{let a=tau*(i/10+.25),r=i%2?.62:1;return [r*Math.cos(a),r*Math.sin(a)]});
+    let p=[];s.forEach((b,j)=>{let a=s[(j+9)%10],c=s[(j+1)%10];for(let i=0;i<=10;i++){let t=i/10;
+      p.push([0,1].map(k=>b[k]+.175*((a[k]-b[k])*(1-t)**2+(c[k]-b[k])*t*t)));}});
+    let scale=w/(2*max(...p.map(a=>a[0])));return clean(p.map(a=>a.map(b=>b*scale)));
+  }
+  function inset(p,dist){
+    let normals=p.map(([x,y],i)=>{let b=p[(i+1)%p.length],u=b[0]-x,v=b[1]-y,l=Math.hypot(u,v);return [-v/l,u/l]});
+    return p.map((v,i)=>{let a=normals[(i+p.length-1)%p.length],b=normals[i],d=dist/(1+a[0]*b[0]+a[1]*b[1]);return v.map((x,k)=>f(x+d*(a[k]+b[k])))});
+  }
+  const presets={
+    heart:[68,28,18,3.2,4.5,'LUNA'],tag:[72,26,18,3.2,5,'SCOUT'],coin:[56,28,18,3.2,5,'NOVA'],
+    star:[70,28,18,3.2,4.5,'STAR'],plate:[102,34,18,3.2,0,'STUDIO'],box:[100,72,22,2.4,0,'']};
+  const kinds=Object.keys(presets);
+  function defaults(kind='heart'){
+    let [width,height,depth,thickness,hole,label]=presets[kind];return {kind,width,height,depth,thickness,hole,label,color:'#ff785c'};
+  }
+  function limits(s){return {width:[s.kind==='box'?40:['tag','plate'].includes(s.kind)?32:42,160],
+    height:[s.kind==='box'?30:18,120],depth:[Math.max(6,s.thickness+2),65],thickness:[1.6,6],hole:[0,8]};}
+  const cleanLabel=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 !+.'&-]/g,'').slice(0,14);
+  function normalize(s){
+    let base=defaults(kinds.includes(s.kind)?s.kind:'heart');
+    for(const k of ['width','height','thickness','depth','hole'])if(Number.isFinite(s[k]))base[k]=clamp(Math.round(s[k]*10)/10,...limits(base)[k]);
+    if(base.kind==='box')base.hole=0;else if(base.hole>0)base.hole=max(3,base.hole);
+    if(/^#[0-9a-f]{6}$/i.test(s.color))base.color=s.color;
+    if(typeof s.label==='string')base.label=cleanLabel(s.label);
+    return base;
+  }
+  function letters(str,x,y,w,h){
+    let dx=0,pieces=[];
+    for(let c of str.trim()){
+      const [advance,contours]=GLYPH[c];let parts=contours.map(p=>clean(p.map(([a,b])=>[dx+a,b]))).sort((a,b)=>abs(area(b))-abs(area(a)));
+      let outer=[];for(let p of parts){let owner=outer.find(r=>inside(p[0],r[0]));if(owner)owner.push(p);else outer.push([p]);}
+      pieces.push(...outer);dx+=advance+110;
+    }
+    if(!pieces.length)return {parts:[],size:0};
+    let pts=pieces.flat(2),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),l=min(...xs),r=max(...xs),u=max(1468,...ys),d=min(0,...ys);
+    let scale=min(w/(r-l),h/(u-d));
+    return {parts:pieces.map(o=>o.map(ring=>ring.map(([a,b])=>[f(x+(a-(l+r)/2)*scale),f(y+(b-(u+d)/2)*scale)]))),size:1468*scale};
+  }
+  function build(input){
+    let s=normalize(input),{kind:k,width:w,height:h,depth:d,thickness:t,hole:dia}=s,box=k==='box',z=box?d:t;
+    const out=k==='coin'?circle(w/2,0,0,152):k==='heart'?heart(w):k==='star'?star(w):rr(w,h,box?min(h*.29,w*.26,10):min(h*.32,w*.22,7));
+    const bevel=min(.52,t*.17,w*.007),rim=inset(out,bevel),bottom=out;
+    let hx=0,hy=0,tx=0,ty=0,tw=w-6,th=h-6;
+    if(k==='heart'){hx=-.225*w;hy=.275*w;tw=.665*w;th=.225*w;ty=.014*w}
+    else if(k==='coin'){hy=.315*w;tw=.786*w;th=.285*w;ty=-.045*w}
+    else if(k==='star'){hy=.32*w;tw=.54*w;th=.173*w;ty=0}
+    else if(box){tw=w-2*t-8;th=h-2*t-8}
+    else if(dia){hx=-w/2+3+dia/2;tx=(dia+3)/2;tw-=dia+3}
+    let cuts=dia?[circle(dia/2,hx,hy)]:[],inner=box?inset(out,t):null;
+    let {parts,size}=letters(s.label,tx,ty,tw,min(th,24)),lift=f(clamp(t*.28,.65,1.2)),tris=[];
+
+    function face(a,b,c,tint=0){tris.push([a,b,c,tint]);}
+    function plane(rings,level,down=false,tint=0){
+      // Split collinear edges at every letter vertex so shared edges remain watertight.
+      let pts=[],holes=[],data=[];level=f(level);
+      for(let r of rings){if(pts.length)holes.push(pts.length);for(let [x,y] of r){pts.push([x,y,level]);data.push(x,y);}}
+      let ids=earcut(data,holes,2);
+      if(!ids.length||deviation(data,holes,2,ids)>1e-6)throw Error('Try a shorter name or a wider design.');
+      let vert=new Map(),horiz=new Map();
+      for(let p of pts)for(let [m,j] of [[vert,0],[horiz,1]]){
+        if(!m.has(p[j]))m.set(p[j],[]);m.get(p[j]).push(p);
+      }
+      function cap(a,b,c){
+        for(let j=0;j<3;j++){
+          const axis=a[0]===b[0]?1:a[1]===b[1]?0:-1;
+          if(axis>=0){
+            const line=axis===0?horiz.get(a[1]):vert.get(a[0]);
+            for(let v of line)if((v[axis]-a[axis])*(v[axis]-b[axis])<0){
+              cap(a,v,c);cap(v,b,c);return;
+            }
+          }
+          [a,b,c]=[b,c,a];
+        }face(a,b,c,tint);
+      }
+      for(let i=0;i<ids.length;i+=3){
+        let a=pts[ids[i]],b=pts[ids[i+1]],c=pts[ids[i+2]],q=signed(a,b,c);
+        if(q===0)continue;
+        if((q<0)!==down)cap(a,c,b);else cap(a,b,c);
+      }
+    }
+    function wall(p,q,from,to,reverse=false,tint=0){
+      for(let i=0;i<p.length;i++){
+        let j=(i+1)%p.length,a=[...p[i],f(from)],b=[...p[j],f(from)],c=[...q[j],f(to)],d=[...q[i],f(to)];
+        if(reverse){face(c,b,a,tint);face(d,c,a,tint)}else{face(a,b,c,tint);face(a,c,d,tint)}
+      }
+    }
+    plane([bottom,...cuts],0,true);
+    wall(bottom,out,0,z-bevel);wall(out,rim,z-bevel,z);
+    for(let c of cuts)wall(c,c,0,t,true);
+    if(box){wall(inner,inner,t,d,true);plane([rim,inner],d)}
+    const floor=inner||rim;
+    for(let r of [...cuts,...parts.map(p=>p[0])])for(let v of r)if(!inside(v,floor))throw Error('The artwork needs a wider base.');
+    plane([floor,...cuts,...parts.map(p=>p[0])],t);
+    for(let p of parts){
+      for(let i=0;i<p.length;i++){wall(p[i],p[i],t,t+lift,i>0,1);if(i>0)plane([p[i]],t);}
+      plane(p,t+lift,false,2);
+    }
+    return {s,tris,size,lift,...check(tris)};
+  }
+  function check(tris){
+    let low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity],index=new Map(),edges=new Set(),volume=0;
+    function vertex(p){let key=p.join(',');if(index.has(key))return index.get(key);let i=index.size;index.set(key,i);for(let k=0;k<3;k++){low[k]=min(low[k],p[k]);high[k]=max(high[k],p[k]);}return i;}
+    function edge(a,b){let rev=b*1000000+a,first=a*1000000+b;
+      if(a===b||edges.has(first))throw Error('Overlapping edges. Try a shorter name.');
+      if(!edges.delete(rev))edges.add(first);
+    }
+    for(let [a,b,c] of tris){let u=vertex(a),v=vertex(b),w=vertex(c);edge(u,v);edge(v,w);edge(w,u);
+      volume+=a[2]*(b[0]*c[1]-b[1]*c[0])+b[2]*(c[0]*a[1]-c[1]*a[0])+c[2]*(a[0]*b[1]-a[1]*b[0]);}
+    if(edges.size||!(volume>0))throw Error('Open edge in this lettering. Change the text or width.');
+    return {low,high,dims:high.map((v,k)=>v-low[k]),volume:volume/6};
+  }
+  function stl(mesh){
+    let data=new ArrayBuffer(84+mesh.tris.length*50),dv=new DataView(data),offset=84;
+    new Uint8Array(data).set(new TextEncoder().encode('Form Studio Lite | millimeters'));dv.setUint32(80,mesh.tris.length,true);
+    for(let [a,b,c] of mesh.tris){
+      let [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=c.map((v,i)=>v-a[i]),n=[y*w-z*v,z*u-x*w,x*v-y*u],len=Math.hypot(...n);
+      if(len<1e-12)throw Error('Degenerate facet');
+      for(let k of [...n.map(l=>l/len),...a,...b,...c]){dv.setFloat32(offset,k,true);offset+=4;}
+      offset+=2;
+    }return data;
+  }
+  return {defaults,kinds,build,stl,limits,normalize,cleanLabel};
+})();
+
+/* Orthographic software renderer. Does not require a WebGL device.
+ * Depth buffer and screen-space contact shading use the same faces as the STL. */
+const Preview=(()=>{
+  const {cos,sin,abs,min,max,sqrt}=Math;
+  function draw(canvas,mesh,yaw,pitch,zoom,fast=false,thumb=false,twoTone=true){
+    const sw=canvas.clientWidth,sh=canvas.clientHeight;
+    if(!sw||!sh||!mesh)return;
+    const density=thumb?3:fast?min(1,650/sw):min(2.25,1550/sw,1350/sh);
+    const w=Math.round(sw*density),h=Math.round(sh*density);
+    canvas.width=w;canvas.height=h;
+    const c=canvas.getContext('2d'), im=c.createImageData(w,h),pixels=im.data;
+    const dep=new Float32Array(w*h);dep.fill(-1e6);
+    const {low,high,dims,tris}=mesh;
+    const x0=(low[0]+high[0])/2,y0=(low[1]+high[1])/2,z0=high[2]/2;
+    let ca=cos(yaw),sa=sin(yaw),cb=cos(pitch),sb=sin(pitch);
+    let scale=zoom*min(w*(thumb?.88:.735)/dims[0],h*(thumb?.9:.664)/(dims[1]+.3*dims[2]));
+    let cx=w*.5,cy=h*(thumb?.5:.497);
+    const proj=([X,Y,Z])=>{let x=X-x0,y=Y-y0,z=Z-z0,b=y*ca+x*sa;
+      return [cx+(x*ca-y*sa)*scale,cy-(b*sb+z*cb)*scale,(-b*cb+z*sb)*scale];};
+    const base=mesh.s.color.slice(1).match(/../g).map(s=>parseInt(s,16));
+    let lit=twoTone?[255,249,220]:base;
+    if(base[0]+base[1]+base[2]>656&&twoTone)lit=[56,64,85];
+    const projected=new Map();
+    const xy=p=>{if(!projected.has(p))projected.set(p,proj(p));return projected.get(p);};
+    for(let [a,b,d,tint] of tris){
+      let [ax,ay,az]=xy(a),[bx,by,bz]=xy(b),[dx,dy,dz]=xy(d);
+      let u=bx-ax,v=by-ay,q=bz-az,r=dx-ax,s=dy-ay,l=dz-az,det=u*s-v*r;
+      if(det>=-1e-9)continue;
+      let xx=max(0,Math.ceil(min(ax,bx,dx))),xx2=min(w-1,Math.floor(max(ax,bx,dx))),
+          yy=max(0,Math.ceil(min(ay,by,dy))),yy2=min(h-1,Math.floor(max(ay,by,dy)));
+      let nx=(v*l-q*s)/det,ny=(q*r-u*l)/det,len=sqrt(1+nx*nx+ny*ny);
+      let light=(-.43*nx-.65*ny+.63)/len,diff=.68+.39*light,shine=Math.pow(max(0,(-.28*nx-.32*ny+.905)/len),10);
+      let color=tint?lit:base,rr=color[0]*diff+31*shine,gg=color[1]*diff+29*shine,bb=color[2]*diff+29*shine;
+      let e=0.0000001;
+      for(let j=yy;j<=yy2;j++){
+        let a1=(j-ay)*r,a2=(j-ay)*u,zz=az-ny*(j-ay),off=j*w;
+        for(let i=xx;i<=xx2;i++){
+          let x=i-ax,fa=x*s-a1,fb=a2-x*v;
+          if(fa>e||fb>e||fa+fb<det-e)continue;
+          let z=zz-x*nx,k=i+off;
+          if(z<dep[k])continue;
+          dep[k]=z;
+          let m=k*4,fader=1.065-.077*(j/h)-.051*(i/w);
+          pixels[m]=rr*fader;pixels[m+1]=gg*fader;pixels[m+2]=bb*fader;pixels[m+3]=255;
+        }
+      }
+    }
+    if(!fast&&!thumb){
+      let size=max(2,Math.round(3*density));
+      let taps=[-w-1,-w,1-w,-1,1,w-1,w,w+1];
+      for(let j=0;j<dep.length;j++){
+        let z=dep[j];if(z<-1e5)continue;
+        let occ=0;
+        for(let tap of taps){
+          let dz=dep[j+tap*size]-z;
+          if(dz>size*.88)occ+=min(1,dz/(size*1.85));
+          if(dep[j+tap]-z>1)occ+=.8;
+        }
+        let k=j*4,lum=1-min(.36,occ*.052)+(((j*17167%991)/991)-.5)*.018;
+        pixels[k]*=lum;pixels[k+1]*=lum;pixels[k+2]*=lum;
+      }
+    }
+    c.putImageData(im,0,0);
+    if(!thumb){
+      const overlay=document.createElement('canvas');overlay.width=w;overlay.height=h;
+      let oc=overlay.getContext('2d');oc.drawImage(canvas,0,0);
+      c.clearRect(0,0,w,h);c.save();c.globalAlpha=.28;
+      c.filter='blur('+Math.round(density*(fast?6:12))+'px) brightness(.28) saturate(.65)';
+      c.drawImage(overlay,4*density,14*density);c.restore();c.drawImage(overlay,0,0);
+    }
+  }
+  function attach(canvas){
+    let yaw=-.285,pitch=.91,zoom=1,mesh,frame,mode=true,timeout,pts=new Map();
+    function redraw(fast=false){
+      cancelAnimationFrame(frame);clearTimeout(timeout);
+      frame=requestAnimationFrame(()=>draw(canvas,mesh,yaw,pitch,zoom,fast,false,mode));
+      if(fast)timeout=setTimeout(()=>redraw(false),125);
+    }
+    function view(top=false){yaw=top?0:-.285;pitch=top?Math.PI/2:.91;zoom=1;redraw();}
+    function magnify(n){zoom=min(3.8,max(.36,zoom*n));redraw(true);}
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);};
+    canvas.onpointermove=e=>{
+      const old=pts.get(e.pointerId);if(!old)return;
+      const [x,y]=[e.clientX,e.clientY];
+      if(pts.size===1){yaw+=(x-old[0])*.008;pitch=max(-Math.PI/2,min(Math.PI/2,pitch+(y-old[1])*.008));redraw(true);}
+      else if(pts.size===2){let [a,b]=[...pts.entries()].find(([id])=>id!==e.pointerId)[1];magnify(Math.hypot(a-x,b-y)/max(1,Math.hypot(a-old[0],b-old[1])));}
+      pts.set(e.pointerId,[x,y]);
+    };
+    canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{pts.delete(e.pointerId);redraw();};
+    canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0013));};
+    canvas.ondblclick=()=>view();
+    canvas.onkeydown=e=>{if(e.key==='Home')view();if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=e.key==='ArrowLeft'?-.1:e.key==='ArrowRight'?.1:0;pitch=max(-Math.PI/2,min(Math.PI/2,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));redraw();};
+    new ResizeObserver(()=>redraw()).observe(canvas);
+    return {set(m,contrast=true,fast=false){mesh=m;mode=contrast;redraw(fast);},view,magnify};
+  }
+  return {attach,draw};
+})();
+
+/* Form Studio Lite. Offline intent classifier and dimension parser.
+   No model outputs are executed. The only result is a patch to known fields. */
+(function (root) {
+  'use strict';
+  const fixtures = {
+    heart: ['heart', 'heart shaped', 'heart keychain', 'heart pendant', 'heart charm', 'valentine heart', 'loveheart', 'love heart keychain'],
+    star: ['star', 'star shaped', 'star keychain', 'star charm', 'star pendant', 'five point star', 'star charm'],
+    coin: ['coin', 'round', 'circle', 'circular', 'round keychain', 'round tag', 'circle keychain', 'coin keychain', 'disk', 'disc', 'medallion', 'token', 'round pendant'],
+    tag: ['keychain', 'keychain', 'keychain', 'tag', 'tag', 'keychain tag', 'rectangular keychain', 'rectangular tag', 'rectangle', 'rounded rectangle', 'bag tag', 'luggage tag', 'dog tag', 'name tag', 'pet tag', 'charm'],
+    plate: ['nameplate', 'nameplate', 'plate', 'name sign', 'sign', 'desktop sign', 'desk sign', 'desk plaque', 'plaque', 'door sign', 'desk nameplate', 'table sign'],
+    box: ['box', 'box', 'open box', 'tray', 'tray', 'open tray', 'trinket tray', 'catchall', 'organizer', 'container', 'dish', 'bin', 'storage box']
+  };
+  const nouns = {heart:'Heart keyring', star:'Star keyring', coin:'Round keyring', tag:'Key tag', plate:'Nameplate', box:'Open tray'};
+  const defaults = {kind:'heart', width:68, height:28, thickness:3.2, depth:18, hole:4.5};
+  const colors = {
+    red:'#e44b47', coral:'#ff785c', orange:'#f38a39', peach:'#f99379', yellow:'#f5bb46', gold:'#e8aa38',
+    green:'#36a774', mint:'#55cfaf', teal:'#21b6a0', turquoise:'#19c2c3', aqua:'#23c5ce', cyan:'#30bddf',
+    blue:'#4784ef', navy:'#29436e', sky:'#65b8f4', purple:'#8c79ef', violet:'#8353e4', lavender:'#b497f6',
+    lilac:'#bd9bea', pink:'#ed5889', rose:'#ef6185', magenta:'#d84099', gray:'#929ba8', grey:'#929ba8',
+    silver:'#bdc5cd', white:'#f8f5eb', cream:'#f5efe4', black:'#384554', brown:'#976443', lime:'#97d444'
+  };
+  const unit = '(?:millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|inches|inch|in\\b|")';
+  const num = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.\\d+|\\d+)';
+  const words = s => s.toLowerCase().match(/[a-z]+/g) || [];
+  const round = v => Math.round(v * 100) / 100;
+  const fail = message => ({ok:false, message, patch:{}});
+  const kinds = Object.keys(fixtures);
+
+  // Fit one nearest-centroid classifier from the short examples above. The
+  // sparse TF-IDF vectors and their vocabulary never leave this page.
+  function train() {
+    const docs = kinds.map(key => fixtures[key].map(words));
+    const vocab = new Map();
+    for (const doc of docs) for (const token of new Set(doc.flat())) {
+      vocab.set(token, (vocab.get(token) || 0) + 1);
+    }
+    function vector(tokens) {
+      const v = new Map();
+      for (const t of tokens) if (vocab.has(t)) v.set(t, (v.get(t) || 0) + 1);
+      for (const [t,n] of v) v.set(t, Math.sqrt(n) * (1 + Math.log(kinds.length / vocab.get(t))));
+      const norm = Math.hypot(...v.values()) || 1;
+      for (const [t,n] of v) v.set(t, n / norm);
+      return v;
+    }
+    const centroids = docs.map(rows => vector(rows.flat()));
+    return function classify(s) {
+      const query = vector(words(s));
+      if (!query.size) return null;
+      const scores = centroids.map((v,i) => {
+        let score = 0;
+        for (const [t,n] of query) score += n * (v.get(t) || 0);
+        return {kind:kinds[i], score};
+      }).sort((a,b) => b.score - a.score);
+      if (scores[0].score - scores[1].score < 0.055) return 'unclear';
+      return scores[0].kind;
+    };
+  }
+  const classify = train();
+
+  function measurement(text, suffix) {
+    const [whole,frac] = text.trim().split(/\s+/);
+    const part = s => {
+      const [n,d=1] = s.split('/');
+      return Number(n) / Number(d);
+    };
+    const value = part(whole) + (frac ? part(frac) : 0);
+    return value * (/^(?:in|")/i.test(suffix) ? 25.4 : /^(?:cm|cent)/i.test(suffix) ? 10 : 1);
+  }
+  function takeLabel(source) {
+    let label;
+    let s = source.replace(/\b(?:no|without) (text|lettering|label|hole) (?:and|or) (text|lettering|label|hole)\b/gi,'no $1 and no $2').replace(/\b(?:no|without|remove|clear|delete|erase|take off)\s+(?:(?:the|any|my|its)\s+)?(?:text|name|caption|label|letters?|lettering|words?|writing|inscription)\b|\b(?:blank|unlabeled|unlabelled)\b/gi,
+      () => { label=''; return ' '; });
+    s = s.replace(/(?:^|[\s:=,])(?:"([^"]+)"|'([^']+)'(?=\s|[,.!?]|$))/g, (m,a,b) => {
+      label = (a ?? b).trim();
+      return ' ';
+    });
+    if (label === undefined) {
+      const boundary = '(?=\\s*(?:[,;!?]|\\.\\s*$|$)|\\s+(?:on\\b|written\\b|printed\\b|embossed\\b|engraved\\b|raised\\b|in\\s+(?:[a-z]+\\s+)?(?:'+Object.keys(colors).join('|')+')\\b|(?:and\\s+)?(?:with|without|no|make|add|change|at|measuring|width|height|thickness|hole|that|about)\\b|(?:and\\s+)?(?:a\\s+)?'+num+'\\s*'+unit+'))';
+      const tests = [
+        /\b(?:with|put|print|write|add|says?|saying|reading|reads?|named)\s+(?:(?:my |the )?(?:name|words?|text)\s+)?(.+?)\s+(?:(?:written|printed|embossed|engraved|raised)\s+)?on\s+(?:it|top|the (?:front|top|side)|there|(?:a|an|the|my|this)\b)/i,
+        new RegExp('\\b(?:(?:set|change|rename|update)\\s+(?:the\\s+)?(?:text|name|label|letters)\\s+(?:to|as)|(?:add|put|with|use|has|and)\\s+(?:(?:my|the)\\s+)?(?:name|words?|text|label)|say(?:s|ing)?|read(?:s|ing)?|name it|named|called|label(?:ed|led)\\s+(?:as\\s+)?|write|spell|print the word|inscribed with|rename to|engrave|put|text|label)\\b\\s*[:=]?\\s*([A-Za-z0-9][^,;]*?)'+boundary,'i'),
+        new RegExp('\\b(?:with|for)\\s+(?!(?:a|an|the|my(?! (?:dog|pet|friend|daughter|son|sister|brother|kid) )|your|our|no|some|one|two|larger|smaller|bigger|new|big|small|red|blue|black|pink|yellow|green|white|orange|purple|text|letters?|no|hole|rounded|raised|color|ring|diameter|width|height|depth|thickness|nameplate|keychain|printing)\\b)([A-Za-z][^,;]*?)'+boundary,'i'),
+        /(?:^|[,;]\s*)([A-Za-z][^,;]*?)\s+(?:written|printed|embossed|engraved|raised)\s+on it\b/i,
+        new RegExp('^(?:the )?(?:name|text|label) (?:is |to |should be )?([A-Za-z][^,;]*?)'+boundary,'i')
+      ];
+      for (const re of tests) {
+        const m = s.match(re);
+        if (!m) continue;
+        const candidate = m[1].trim().replace(/\s+please$/i, '').replace(/^(?:my |our |the )?(?:dog|pet|friend|daughter|son|sister|brother|kid) /i, '');
+        const explicit = /\b(?:name|text|label|say|saying|says|read|reads|reading|words?|write|called|named|spell)\b/i.test(m[0].slice(0,m[0].indexOf(m[1])));
+        if ((!explicit && /^(?:a |an |the |this |it )/i.test(candidate)) || /^(?:only|please|on it|on top)$/i.test(candidate)) continue;
+        if (!explicit && ( /^(?:heart|star|coin|tray|box|keychain|tag|plate|keyring|hole|label|wide|blank|text|name|only|sign|plaque)$/i.test(candidate) || /\b(?:mm|inches|wide|thick|high|hole|keychain|tray|box|nameplate)\b/i.test(candidate))) continue;
+        label = candidate;
+        s = s.slice(0,m.index) + ' ' + s.slice(m.index + m[0].length);
+        break;
+      }
+    }
+    return {label:label === undefined ? undefined : label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase(), rest:s};
+  }
+
+  const fieldFor = (word,kind) => {
+    if (/hole|loop|opening|bore/.test(word)) return 'hole';
+    if (/thick|thin|base|wall/.test(word)) return 'thickness';
+    if (/deep|depth|sides/.test(word)) return 'depth';
+    if (/tall|high|height|short/.test(word)) return kind==='box' ? 'depth' : 'height';
+    return 'width';
+  };
+  const attr = '(?:hole(?: diameter| size)?|loop|opening|bore|base thickness|wall thickness|walls?|sides|base|thickness|thick(?:er)?|thinn?er|deep(?:er)?|depth|height|high(?:er)?|tall(?:er)?|shorter|width|wide(?:r)?|length|long(?:er)?|diameter|across|large(?:r)?|bigger|smaller|size|narrower)';
+  const before = new RegExp('\\b('+attr+')\\s*(?:of|is|to|by|=|at|:|about|around|to be)?\\s*$');
+  const after = new RegExp('^\\s*(?:in\\s+)?(?:a\\s+)?('+attr+')\\b');
+  const decrease = /smaller|thinner|shorter|narrower|reduce|decrease|shrink|subtract/;
+  const comparative = /thicker|thinner|deeper|higher|taller|shorter|wider|longer|larger|bigger|smaller|narrower/;
+  function parse(prompt,current) {
+    if (typeof prompt !== 'string' || !prompt.trim()) return fail('Describe a shape or a change to the current design.');
+    if (prompt.length>512) return fail('Try a shorter description with one shape, its label and sizes.');
+    const base = Object.assign({},defaults,current || {});
+    const patch = {};
+    const raw = prompt.trim().replace(/[”“″]/g,'"').replace(/[‘’]/g,"'").replace(/×/g,'x')
+      .replace(/½/g,' 1/2').replace(/¼/g,' 1/4').replace(/¾/g,' 3/4').replace(/⅛/g,' 1/8')
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve)-(?=inch|mm|cm)/gi,'$1 ')
+      .replace(/\s+/g,' ');
+    const unsupported='Choose a heart, star, round keyring, key tag, nameplate or open tray. I can also change lettering and sizes.';
+    const {label,rest} = takeLabel(raw);
+    if (/\b(?:star|heart|box|triangle)(?:[ -]shaped?)?\s+(?:hole|cutout)\b/i.test(rest)) return fail('Only a circular keyring hole is available. Try “5 mm hole”.');
+    if (label !== undefined) {
+      if (label.length>14 || /[^A-Z0-9 !+.'&-]/.test(label)) return fail("Use up to 14 characters for lettering. Try A–Z, 0–9, spaces, ! + - . & or '.");
+      patch.label=label;
+    }
+    let s=rest.toLowerCase()
+      .replace(/\bshaped? (?:like|of) (?:a |an )?(heart|star|coin|tag|nameplate|circle|box|tray|rectangle)\b/g,'$1')
+      .replace(/\b(heart|star|coin|tag|nameplate|circle|box|tray|rectangle)[ -]shaped?\b/g,'$1')
+      .replace(/\b(?:make )?(?:it )?(?:more|extra) thick\b/g,'thicker').replace(/\bless thick\b/g,'thinner').replace(/\bkey[ -]?(?:rings?|chains?|fobs?)\b/g,'keychain')
+      .replace(/\bname[ -]plates?\b/g,'nameplate').replace(/\bname[ -]?tags?\b/g,'name tag')
+      .replace(/\bcatch[ -]all\b/g,'catchall')
+      .replace(/\b(heart|star|coin|tray|tag|nameplate|keychain)s\b/g,'$1')
+      .replace(/\b(?:keychain|ring|hanging|key) (?:hole|loop)\b/g,'hole').replace(/\bbox(?:es)?\b/g,'box').replace(/\bround(?:ed)? (?:the )?corners?\b/g,' ')
+      .replace(/\bround(?:ed)? (?:rectangle|rectangular)\b/g,'rectangular')
+      .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|half an)\s+(?=inch|cm\b|mm\b|centimet|millimet)/g,
+        (_,n) => ({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,'half an':0.5})[n]+' ')
+      .replace(/(\d)\s*-(?=inches?\b|inch\b|cm\b|mm\b)/g,'$1 ');
+    if (/\b(?:not|don't|never|puppy|bone|dragon|unicorn|dinosaur|animal|horse|bird|figurine|sphere|cube|benchy|gear|screw|bracket|car|robot|toy|cat|sculpture|bust|vase|boat|castle|house|logo|triangle|hexagon|square|oval|photo|picture|image|svg|png|mesh|stl|3mf|magnet|lid|hinge|keycap|coaster|articulated|support|infill|filament|nozzle|gcode|hook|flower|butterfly|moon|skull|bunny|paw|rainbow|sun|mount|stand|shelf|ring holder)\b/.test(s) ||
+       /\b(?:two|three|four|[2-9])\s+holes\b/.test(s) ||
+       /\bshaped? (?:like|of)\b|\b[a-z]+[- ]shaped\b/.test(s)) {
+      return fail(unsupported);
+    }
+    let intentText=s.replace(/\b(?:round|circular|circle|keychain)\s+(?:ring\s+)?(?:hole|opening|loop)\b/g,' ')
+      .replace(/\b(?:name|desk|door|desktop|table|storage|pet|dog|luggage|bag|open|five|point|trinket|love|rounded|shaped)\b(?!\s+(?:plate|sign|tag|plaque|nameplate|heart|tray|box|rectangle|keychain)\b)/g,' ')
+      .replace(/\b(?:a|the) keychain hole\b/g,' ');
+    if (!['plate','box'].includes(base.kind)) intentText=intentText.replace(/\b(?:this|that|the|my|current) keychain\b/g,' ');
+    const shaped = /\b(?:heart|star|coin|circle|round|circular|disk|disc|medallion|token|nameplate|sign|plate|plaque|tray|dish|box|container|bin|catchall|organizer)\b/.test(intentText);
+    if (shaped) intentText=intentText.replace(/\b(?:keychain|tag|charm|pendant)\b/g,' ');
+    // Distinguish a generic tag from the named keyring silhouettes.
+    else intentText=intentText.replace(/\b(?:keychain|pendant|charm)\b/g,'keychain tag');
+    const kind = classify(intentText);
+    if (kind === 'unclear') return fail('Choose one shape at a time, such as a heart keyring or an open tray.');
+    if (kind) patch.kind=kind;
+    const target = kind || base.kind;
+    if (kind && kind!==base.kind) Object.assign(base, typeof Solid!=='undefined' ? Solid.defaults(kind) : {...defaults, kind, hole:kind==='box'||kind==='plate'?0:4.5});
+    s=s.replace(/#[0-9a-f]{6}\b|\b[a-z]+\b/g, word=>{
+      const hex=word[0]==='#' ? word : Object.prototype.hasOwnProperty.call(colors,word) && colors[word];
+      if (!hex) return word;
+      patch.color=hex;
+      return ' ';
+    });
+    if (!kind && !('label' in patch) && /\b(?:make|build|create|draw|model|print|design|want|need)\s+(?:(?:me|a|an|the|cute|little|new|simple|big|small)\s+)*(?!(?:me|a|an|the|it|this|that|my|its|to|hole|thickness|width|height|depth|size|color|colour|with|thicker|thinner|wider|narrower|larger|smaller|bigger|no|without|half|double|twice|about|around)\b)[a-z]+\b/.test(s)) {
+      return fail('I can make a heart, star, round keyring, key tag, nameplate or open tray.');
+    }
+    if (patch.color && !kind && label===undefined &&
+      s.replace(/\b(?:please|make|it|this|that|one|the|color|colour|in|a|and|set|turn|change|to|use|my|can|you|i|like|would|want|more|less|bright|dark|light|pastel|preview|now|paint|keychain|current)\b/g,'').match(/^[ .,!?]*[a-z]+[ .,!?]*$/) &&
+      !/\b(?:smaller|bigger|larger|narrower|wider|thicker|thinner|deeper|taller|shorter|longer)\b/.test(s)) return fail(unsupported);
+    const noHole = /\b(?:remove|delete|lose|without|no|skip|close|fill(?: in)?)\s+(?:(?:the|a|any|that|my|ring|keychain|hanging|key)\s+)*(?:hole|loop|opening)s?\b/;
+    if (noHole.test(s)) { patch.hole=0; s=s.replace(noHole,' '); }
+    else if (/\b(?:add|put|include|with|restore|give it)\s+(?:(?:the|a|ring|keychain|hanging|key|small|round)\s+)*(?:hole|loop|opening)\b/.test(s)) patch.hole = base.hole || 4.5;
+
+    if (/(?:^|[\s:=])[-−]\s*\d|\d\s*(?:feet|ft|meters?|metres?|yards?|px|pounds?)\b|\d\s*'(?![a-z])/.test(s)) return fail('Enter positive measurements in mm, cm or inches.');
+    const sets = new RegExp('('+num+')\\s*('+unit+')?\\s*(?:x|by)\\s*('+num+')\\s*('+unit+')?(?:\\s*(?:x|by)\\s*('+num+')\\s*('+unit+')?)?', 'g');
+    s=s.replace(sets, (m,a,ua,b,ub,c,uc)=>{
+      const u=uc||ub||ua||'mm';
+      patch.width=measurement(a,ua||u);
+      patch.height=measurement(b,ub||u);
+      if (c) patch[target==='box'?'depth':'thickness']=measurement(c,uc||u);
+      return ' ';
+    });
+    const scalar = new RegExp('('+num+')\\s*('+unit+'|%)?', 'g');
+    const found = [...s.matchAll(scalar)];
+    const hasEdit = /\b(?:it|this|width|height|depth|thick|thickness|thicker|thinner|tall|hole|loop|opening|wide|long|diameter|across|large|small|deep|high|size|wider|larger|shorter|longer|bigger|smaller|resize|scale|increase|decrease|reduce|shrink|narrower|taller)\b/.test(s);
+    if (!kind && found.length && !hasEdit && /[a-z]/.test(s.replace(new RegExp(unit,'gi'),'').replace(/\b(?:to|make|please|set|at|about|now|change|by|and|me|a|the)\b/g,''))) {
+      return fail('Tell me which dimension to change. Try “70 mm wide” or “4 mm thick”.');
+    }
+    for (let i=0;i<found.length;i++) {
+      const m=found[i], u=m[2]||'mm';
+      const left=s.slice(i?found[i-1].index+found[i-1][0].length:0,m.index).trimEnd();
+      const right=s.slice(m.index+m[0].length,found[i+1]?.index).trimStart();
+      const prefix=left.match(before)?.[1];
+      const suffix=right.match(after)?.[1];
+      const word=(i && suffix && /^(?:wide|long|high|tall|thick|deep|across|diameter)(?: by)?$/.test(left.trim()) ? suffix : prefix || suffix) || '';
+      const key=target==='box' && /^(?:long|length)$/.test(word) && /\b(?:wide|width)\b/.test(s) ? 'height' : fieldFor(word,target);
+      const delta=measurement(m[1],u);
+      const operation=left.split(/\band\b|[,;]/).at(-1)+' '+(suffix||'');
+      const relative=(comparative.test(word)||comparative.test(suffix || '')||/\bby$/.test(left) && !/^(?:wide|long|high|tall|thick|deep|across|diameter) by$/.test(left.trim())||/\b(?:increase|decrease|shrink|reduce|subtract)\b/.test(operation))&&!/\bto$/.test(left);
+      const sign=decrease.test(operation)?-1:1;
+      const start=Number(base[key]);
+      if (!word && found.length>1 && (i>0 || !kind)) return fail('Name each dimension or use a size like 70 × 30 mm.');
+      if (key in patch && key!=='hole') return fail('Use one measurement per dimension. Try “60 mm wide and 4 mm thick”.');
+      if (u==='%') patch[key]=start*((relative?1:0)+sign*delta/100);
+      else patch[key]=relative ? start+sign*delta : delta;
+    }
+    if (!found.length) {
+      const rel = /\b(thicker|thinner|deeper|taller|shorter|wider|narrower|longer|larger|bigger|smaller|double|twice|halve|half|increase|decrease|reduce|shrink|enlarge)\b/g;
+      for (const match of s.matchAll(rel)) {
+        const mode=match[1], start=s.slice(0,match.index);
+        const end=s.slice(match.index+mode.length).trim();
+        const key=fieldFor(start.match(before)?.[1] || end.match(/^(?:(?:the|as|its|my)\s+)?(hole|width|thickness|thick|wide|height|length|tall|depth|size|loop)\b/)?.[1] || mode, target);
+        const step=key==='thickness'||key==='hole'?0.5:round(base[key]*0.15);
+        patch[key]= /double|twice/.test(mode)?base[key]*2:/half|halve/.test(mode)?base[key]/2:base[key]+(decrease.test(mode)?-step:step);
+      }
+    }
+    if (!Object.keys(patch).length) return fail('Try “heart keyring with Emma”, “4 mm thick” or “make it blue”.');
+    for (const k of ['width','height','thickness','depth','hole']) if (k in patch) {
+      const n=round(patch[k]);
+      if (!Number.isFinite(n)||n<0||(n===0 && k!=='hole')) return fail('Use positive sizes. To remove a hole, say “no hole”.');
+      patch[k]=n;
+    }
+    if (target==='box' && patch.hole>0) return fail('The tray has a solid bottom. Pick a tag or nameplate to add a hole.');
+    if ('height' in patch && !['box','plate','tag'].includes(target)) return fail('That shape keeps its proportions. Try setting just the width.');
+    if ('depth' in patch && target!=='box') return fail('Depth sets the height of an open tray. Try “3 mm thick” for a flat design.');
+    const details = [];
+    if (patch.kind) details.push(nouns[patch.kind]);
+    if ('label' in patch) details.push(patch.label || 'No lettering');
+    const traits = {width:'wide',height:target==='box'?'front to back':'high',thickness:'thick',depth:'deep',hole:'hole'};
+    for (const [k,name] of Object.entries(traits)) if (k in patch) details.push(patch[k]===0?'No hole':patch[k]+' mm '+name);
+    if (patch.color) details.push('Preview color changed');
+    return {ok:true,patch,message:details.join(' · ')};
+  }
+  root.FormAssistant=Object.freeze({parse});
+})(typeof window==='undefined'?globalThis:window);
+
+'use strict';
+const el=id=>document.getElementById(id);
+const names={heart:'Heart keychain',star:'Star keychain',coin:'Round keychain',tag:'Key tag',plate:'Nameplate',box:'Open tray'};
+const palette={Coral:'#ff785c',Pink:'#ed5889',Violet:'#8c79ef',Blue:'#4784ef',Teal:'#21b6a0',Gold:'#f5bb46',Cream:'#f5efe4',Graphite:'#384554'};
+const preview=Preview.attach(el('viewer'));
+let data=Solid.defaults(),mesh,unit='mm',past=[],future=[],timeout,editTime=0,editKey='',engine={},latest=0;
+const factor=()=>unit==='mm'?1:25.4;
+const show=n=>String(+(n/factor()).toFixed(unit==='mm'?1:3));
+const msg=(s,ms=3300)=>{clearTimeout(timeout);el('toast').textContent=s;el('toast').hidden=false;timeout=setTimeout(()=>el('toast').hidden=true,ms);};
+function reply(s){el('reply').hidden=!s;el('reply').textContent=s||'';}
+function download(content,name,type){
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function filename(){return [data.kind,data.label.trim().replace(/[^A-Z0-9]+/g,'-'),String(data.width)+'mm'].filter(Boolean).join('-');}
+function refresh(fast=false){
+  const s=data;
+  preview.set(mesh,el('contrast').checked,fast);
+  el('title').textContent=names[s.kind];el('size').textContent=mesh.dims.map(show).join(' × ')+' '+unit;
+  el('undo').disabled=!past.length;el('redo').disabled=!future.length;
+  if(el('label').value!==s.label)el('label').value=s.label;
+  el('count').textContent=s.label.length+' / 14';
+  el('tone').style.visibility=s.label.trim()?'visible':'hidden';
+  for(let b of document.querySelectorAll('.tile'))b.setAttribute('aria-pressed',b.dataset.kind===s.kind);
+  for(let b of document.querySelectorAll('.swatch'))b.setAttribute('aria-pressed',b.dataset.value===s.color.toLowerCase());
+  el('custom').classList.toggle('active',!Object.values(palette).includes(s.color.toLowerCase()));
+  el('picker').value=s.color;
+  for(let b of ['mm','inch'])el(b).setAttribute('aria-pressed',unit===(b==='mm'?'mm':'in'));
+  let fields={width:'Width'};
+  if(['tag','plate','box'].includes(s.kind))fields.height=s.kind==='box'?'Front to back':'Height';
+  fields.thickness=s.kind==='box'?'Wall & base':'Thickness';
+  if(s.kind==='box')fields.depth='Tray height';else fields.hole='Hole diameter';
+  const form=el('fields');
+  if(form.dataset.layout!==s.kind+unit){
+    form.replaceChildren();form.dataset.layout=s.kind+unit;
+    for(let [k,caption] of Object.entries(fields)){
+      let label=document.createElement('label');label.textContent=caption;
+      let wrap=document.createElement('div');wrap.className='dim';
+      let input=document.createElement('input');input.type='number';input.id=k;input.step=unit==='mm'?'0.1':'any';input.inputMode='decimal';
+      input.setAttribute('aria-label',caption+' in '+unit);
+      input.addEventListener('change',()=>{if(input.value===''){input.value=show(data[k]);return}
+        update({[k]:input.valueAsNumber*factor()},k);input.value=show(data[k]);});
+      input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()});
+      let suffix=document.createElement('span');suffix.textContent=unit;
+      wrap.append(input,suffix);label.append(wrap);form.append(label);
+    }
+  }
+  for(let k in fields){
+    const inp=el(k),[a,b]=Solid.limits(s)[k];inp.value=show(s[k]);inp.min=show(a);inp.max=show(b);
+    inp.title=show(a)+'–'+show(b)+' '+unit+(k==='hole'?' · Set to zero to remove':'');
+  }
+  el('warning').textContent=mesh.size&&mesh.size<4?'Small lettering may disappear in the slicer. Try a shorter name or a wider base.':'';
+}
+function setDesign(state,key=''){
+  let next;
+  try{next=Solid.build(state)}catch(e){msg(e.message);refresh();return false}
+  if(JSON.stringify(next.s)!==JSON.stringify(data)){
+    let now=Date.now();if(!key||key!==editKey||now-editTime>900){past.push(data);if(past.length>80)past.shift();}
+    editKey=key;editTime=now;future=[];latest++;
+  }
+  data=next.s;mesh=next;refresh(key==='label'||key==='color');return true;
+}
+function update(patch,key=''){
+  let base=patch.kind&&patch.kind!==data.kind?{...Solid.defaults(patch.kind),color:data.color,label:data.label}:data;
+  const next={...base,...patch};const desired=Solid.normalize(next);
+  const adj=Object.keys(next).filter(k=>typeof next[k]==='number'&&Math.abs(next[k]-desired[k])>.051);
+  reply('');
+  let ok=setDesign(next,key);
+  if(ok&&adj.length)msg('Adjusted to fit · '+adj.map(k=>k+' '+show(desired[k])+' '+unit).join(', '),5000);
+  return ok;
+}
+function travel(a,b){
+  if(!a.length)return;b.push(data);data=a.pop();editKey='';latest++;mesh=Solid.build(data);reply('');refresh();
+}
+el('undo').onclick=()=>travel(past,future);el('redo').onclick=()=>travel(future,past);
+el('help').onclick=()=>{el('guideStatus').textContent=engine.message||'Shapes, lettering and size edits work locally. This version uses built-in commands.';el('guide').showModal();};
+el('close').onclick=el('done').onclick=()=>el('guide').close();
+el('top').onclick=()=>preview.view(true);
+el('home').onclick=el('reset').onclick=()=>preview.view(false);
+el('more').onclick=()=>preview.magnify(1.17);el('less').onclick=()=>preview.magnify(1/1.17);
+el('mm').onclick=()=>{unit='mm';refresh()};el('inch').onclick=()=>{unit='in';refresh()};
+el('contrast').onchange=()=>refresh();
+el('label').addEventListener('input',e=>{
+  const pos=e.target.selectionStart,text=Solid.cleanLabel(e.target.value);
+  if(text!==e.target.value.toUpperCase())msg('Use A–Z, numbers, spaces or ! + - . & \u0027');
+  update({label:text},'label');e.target.setSelectionRange(pos,pos);
+});
+el('save').onclick=()=>download(JSON.stringify({format:'FormStudioLite',version:1,design:data},null,2),filename()+'.form.json','application/json');
+el('load').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>16384)throw Error();
+    const input=JSON.parse(await file.text()),d=input.design;
+    if(input.format!=='FormStudioLite'||input.version!==1||!d||!Solid.kinds.includes(d.kind)||Object.keys(Solid.defaults()).some(k=>typeof d[k]!==typeof data[k]))throw Error();
+    if(setDesign(d)){preview.view();reply('');msg('Design opened');}
+  }catch{msg('Open a .form.json design saved with Form Studio Lite.');}
+  finally{e.target.value='';}
+};
+el('export').onclick=()=>{
+  try{download(Solid.stl(mesh),filename()+'.stl','model/stl');msg('Open the STL in your printer’s slicer at 100% scale.',4600);}
+  catch{msg('Could not create this STL. Try a shorter label.');}
+};
+document.addEventListener('keydown',e=>{
+  if(!(e.metaKey||e.ctrlKey))return;
+  const k=e.key.toLowerCase();
+  if(k==='s'){e.preventDefault();el('save').click();}
+  if(k==='z'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();el(e.shiftKey?'redo':'undo').click();}
+});
+const tiles=[];
+for(let [kind,title,color] of [['heart','Heart','#ff785c'],['tag','Key tag','#5989ed'],['star','Star','#ffb436'],['coin','Coin','#32b99e'],['plate','Nameplate','#937bf1'],['box','Tray','#fa829f']]){
+  let b=document.createElement('button');b.className='tile';b.dataset.kind=kind;b.title=names[kind];
+  let c=document.createElement('canvas');c.setAttribute('aria-hidden','true');b.append(c,title);el('shapes').append(b);
+  b.onclick=()=>{if(data.kind!==kind){update({kind});preview.view();}};
+  let m=Solid.build({...Solid.defaults(kind),label:kind==='plate'?'ABC':'',color,thickness:kind==='box'?3.4:5.5});
+  tiles.push(()=>Preview.draw(c,m,-.24,.94,1,false,true,true));
+}
+new ResizeObserver(()=>tiles.forEach(f=>f())).observe(el('shapes'));
+for(let [name,v] of Object.entries(palette)){
+  const b=document.createElement('button');b.className='swatch';b.dataset.value=v;b.style.setProperty('--color',v);
+  b.title=name;b.setAttribute('aria-label',name);b.onclick=()=>update({color:v});el('swatches').append(b);
+}
+el('swatches').insertAdjacentHTML('beforeend','<label id="custom" title="Custom color"><svg><use href="#plus"/></svg><input id="picker" type="color" aria-label="Custom color"></label>');
+el('picker').oninput=e=>update({color:e.target.value},'color');
+async function getEngine(){
+  if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')return;
+  try{
+    const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)return;
+    engine=await r.json();
+    el('engine').textContent=engine.ready?'Local AI · 2B':engine.loading?'Loading AI…':'Offline';
+    if(engine.ready)el('engine').textContent='Local AI · '+engine.model.split('-').pop();
+    el('engine').title=engine.message;
+    if(engine.loading)setTimeout(getEngine,1400);
+  }catch{el('engine').textContent='Offline';}
+}
+el('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!el('make').disabled)el('promptForm').requestSubmit();}});
+el('promptForm').onsubmit=async e=>{
+  e.preventDefault();let prompt=el('prompt').value.trim();if(!prompt){el('prompt').focus();return}
+  const job=++latest;
+  let answer=FormAssistant.parse(prompt,data);
+  if(engine.ready){
+    el('make').disabled=true;reply('Designing on this computer…');
+    try{
+      const r=await fetch('/api/design',{method:'POST',headers:{'Content-Type':'application/json','X-Form-Token':engine.token},
+        body:JSON.stringify({prompt,current:data}),signal:AbortSignal.timeout(125000)});
+      if(!r.ok)throw Error();
+      const ai=await r.json();
+      // Trust exact unit conversions and lettering found in the original text.
+      if(ai.ok){
+        if(!answer.ok)answer=ai;
+        else if(!answer.patch.kind && ai.patch.kind && !/^(it|change|set|make it)\b/i.test(prompt))answer.patch.kind=ai.patch.kind;
+      }
+    }catch{if(!answer.ok)answer.message='The model is unavailable. Try a simpler shape or edit the dimensions below.';}
+    finally{el('make').disabled=false;}
+  }
+  if(job!==latest)return;
+  if(!answer.ok){reply(answer.message);return;}
+  const prev=data.kind;
+  if(update(answer.patch)){if(data.kind!==prev)preview.view();if(el('prompt').value.trim()===prompt)el('prompt').value='';
+    reply(names[data.kind]+(data.label.trim()?' · '+data.label.trim():'')+' · '+el('size').textContent);}
+};
+mesh=Solid.build(data);refresh();getEngine();
+document.body.dataset.ready='true';
+</script></body></html>
+
+<!-- Open Sans polygon subset license
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->

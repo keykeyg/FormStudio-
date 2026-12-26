@@ -1,5 +1,11 @@
-data/
 __pycache__/
 *.pyc
-install-status.json
-test-photos/
+dist/
+build/
+*.gguf
+*.stl
+*.form.json
+*.exe
+*.dll
+*.log
+node_modules/
